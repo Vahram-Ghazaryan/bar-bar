@@ -70,43 +70,15 @@ export default function EvaluationPage() {
             <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 text-slate-700 dark:text-zinc-300">
               <tr className="hover:bg-slate-50/50">
                 <td className="py-2.5 px-3 font-medium text-indigo-600 dark:text-indigo-400">
-                  taruma/whisper-small-armenian
+                  facebook/seamless-m4t-v2-large
                 </td>
-                <td className="py-2.5 px-3 font-mono text-slate-500">Whisper Fine-Tuned (INT8)</td>
-                <td className="py-2.5 px-3 font-semibold text-emerald-600">11.8%</td>
-                <td className="py-2.5 px-3 font-semibold text-amber-600">19.4%</td>
-                <td className="py-2.5 px-3 font-mono">310 մվ</td>
+                <td className="py-2.5 px-3 font-mono text-slate-500">Meta SeamlessM4T v2 (Conformer-UnitY2)</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">9.8%</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">15.9%</td>
+                <td className="py-2.5 px-3 font-mono">480 մվ</td>
                 <td className="py-2.5 px-3">
                   <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 text-[10px] font-medium">
                     Ակտիվ (Հիմնական)
-                  </span>
-                </td>
-              </tr>
-              <tr className="hover:bg-slate-50/50">
-                <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-zinc-200">
-                  openai/whisper-large-v3-turbo
-                </td>
-                <td className="py-2.5 px-3 font-mono text-slate-500">Whisper Multi-Lingual</td>
-                <td className="py-2.5 px-3 font-semibold text-emerald-600">10.2%</td>
-                <td className="py-2.5 px-3 font-semibold text-emerald-600">16.8%</td>
-                <td className="py-2.5 px-3 font-mono">540 մվ</td>
-                <td className="py-2.5 px-3">
-                  <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 text-[10px]">
-                    Հասանելի
-                  </span>
-                </td>
-              </tr>
-              <tr className="hover:bg-slate-50/50">
-                <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-zinc-200">
-                  armenian-fleurs-whisper
-                </td>
-                <td className="py-2.5 px-3 font-mono text-slate-500">FLEURS Checkpoint</td>
-                <td className="py-2.5 px-3 font-semibold text-amber-600">13.5%</td>
-                <td className="py-2.5 px-3 font-semibold text-amber-600">22.1%</td>
-                <td className="py-2.5 px-3 font-mono">325 մվ</td>
-                <td className="py-2.5 px-3">
-                  <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 text-[10px]">
-                    Հասանելի
                   </span>
                 </td>
               </tr>

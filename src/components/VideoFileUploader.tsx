@@ -18,7 +18,7 @@ export function VideoFileUploader({
   onTranscriptionError,
   armenianizationEnabled = true,
   punctuationEnabled = true,
-  modelIdentifier = "base",
+  modelIdentifier = "facebook/seamless-m4t-v2-large",
 }: VideoFileUploaderProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -110,7 +110,7 @@ export function VideoFileUploader({
       if (data.isSimulated) {
         console.warn(
           "[BarBar UI] ⚠️ Note: Transcription was performed using fallback simulation phrases. " +
-          "To transcribe real speech with Whisper, ensure the Python backend is running (./run_backend.sh) and faster-whisper is installed."
+          "To transcribe real speech with facebook/seamless-m4t-v2-large, ensure the Python backend is running (./run_backend.sh)."
         );
       }
 

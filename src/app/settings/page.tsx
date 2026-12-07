@@ -18,7 +18,7 @@ function SettingsContent() {
   const { user, updateUserSettings } = useAuth();
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedDevice, setSelectedDevice] = useState("");
-  const [activeModel, setActiveModel] = useState("taruma/whisper-small-armenian");
+  const [activeModel, setActiveModel] = useState("facebook/seamless-m4t-v2-large");
   const [armenianization, setArmenianization] = useState(true);
   const [punctuation, setPunctuation] = useState(true);
   const [includeBom, setIncludeBom] = useState(true);
@@ -43,7 +43,11 @@ function SettingsContent() {
     const parsedLocal = saved ? JSON.parse(saved) : {};
     const merged = { ...parsedLocal, ...(user?.settings || {}) };
 
-    if (merged.activeModel) setActiveModel(merged.activeModel);
+    if (merged.activeModel && merged.activeModel === "facebook/seamless-m4t-v2-large") {
+      setActiveModel(merged.activeModel);
+    } else {
+      setActiveModel("facebook/seamless-m4t-v2-large");
+    }
     if (merged.armenianization !== undefined) setArmenianization(merged.armenianization);
     if (merged.punctuation !== undefined) setPunctuation(merged.punctuation);
     if (merged.includeBom !== undefined) setIncludeBom(merged.includeBom);
@@ -166,17 +170,8 @@ function SettingsContent() {
               onChange={(e) => setActiveModel(e.target.value)}
               className="w-full text-sm py-2.5 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
-              <option value="small">
-                whisper-small (Faster-Whisper CTranslate2 — Առաջարկվող իրական հայերեն ASR)
-              </option>
-              <option value="base">
-                whisper-base (Faster-Whisper CTranslate2 — Արագ թեթև մոդել)
-              </option>
-              <option value="taruma/whisper-small-armenian">
-                taruma/whisper-small-armenian (Fine-tuned Whisper on Armenian Common Voice)
-              </option>
-              <option value="openai/whisper-large-v3-turbo">
-                openai/whisper-large-v3-turbo (Multi-Lingual with Armenian Prompt)
+              <option value="facebook/seamless-m4t-v2-large">
+                facebook/seamless-m4t-v2-large (Meta SeamlessM4T v2 Large — Հայերեն ASR)
               </option>
             </select>
           </div>

@@ -18,7 +18,7 @@ export function AudioFileUploader({
   onTranscriptionError,
   armenianizationEnabled = true,
   punctuationEnabled = true,
-  modelIdentifier = "base",
+  modelIdentifier = "facebook/seamless-m4t-v2-large",
 }: AudioFileUploaderProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);

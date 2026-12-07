@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
       sourceFileUrl: body.sourceFileUrl,
       sourceMediaAvailable: true,
       durationSeconds: body.durationSeconds || 0,
-      modelIdentifier: body.modelIdentifier || "taruma/whisper-small-armenian",
+      modelIdentifier: body.modelIdentifier || "facebook/seamless-m4t-v2-large",
       armenianizationEnabled: body.armenianizationEnabled ?? true,
       punctuationEnabled: body.punctuationEnabled ?? true,
       hasUnsavedChanges: false,

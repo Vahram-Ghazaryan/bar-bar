@@ -48,7 +48,7 @@
 
 ### 6. Փորձարարական գնահատման հարթակ (Evaluation & Benchmark)
 - **WER (Word Error Rate)** և **CER (Character Error Rate)** հաշվիչ՝ հայերեն տեքստի նորմալիզացիայով և Լևենշտեյնի ալգորիթմով։
-- Մոդելների համեմատական աղյուսակ (`small`, `base`, `taruma/whisper-small-armenian`)։
+- Մոդելների գնահատման աղյուսակ (`facebook/seamless-m4t-v2-large`)։
 
 ### 7. Գրանցում և Մուտք (Registration & Login)
 - 🔐 **Անվտանգ նույնականացում (Authentication):** Օգտատերերի գրանցման (`/register`) և մուտքի (`/login`) ամբողջական մեխանիզմ՝ գաղտնաբառերի կրիպտոգրաֆիկ հեշավորմամբ (`scrypt` + salt) և ստորագրված `HttpOnly` սեսիոն cookie-ներով (`HMAC-SHA256` JWT)։
@@ -90,8 +90,8 @@ BarBar/
 │
 ├── python_backend/               # Python 3.11+ FastAPI ASR & NLP Microservice
 │   ├── main.py                   # FastAPI WebSocket Stream & HTTP Endpoints
-│   ├── download_model.py         # Whisper մոդելի ինտերակտիվ ներբեռնիչ (% պրոգրես բարով)
-│   ├── engine/                   # Hugging Face Faster-Whisper & Transformers Engines
+│   ├── download_model.py         # SeamlessM4T v2 մոդելի ինտերակտիվ ներբեռնիչ (% պրոգրես բարով)
+│   ├── engine/                   # Meta SeamlessM4T v2 (`facebook/seamless-m4t-v2-large`) ASR Engine
 │   ├── nlp/                      # Մորֆոլոգիական անալիզատոր, հայերենացում, կետադրություն
 │   ├── audio/                    # FFmpeg վիդեո/աուդիո մշակիչ, Silero VAD
 │   ├── evaluation/               # WER և CER չափման մոդուլ
@@ -128,7 +128,7 @@ BarBar/
    - **Health Check Path:** `/`
 4. Ավելացրեք միջավայրի փոփոխականները (**Environment Variables**)՝
    - `PYTHON_VERSION`: `3.11.9`
-   - `WHISPER_MODEL`: `base` *(խորհուրդ է տրվում Free Tier-ի համար)*
+   - `ASR_MODEL`: `facebook/seamless-m4t-v2-large`
    - `CORS_ORIGINS`: `*` *(կամ Ձեր Vercel դոմեյնը)*
 5. Սեղմեք **Deploy Web Service** և պատճենեք ստացված հղումը (օր․՝ `https://barbar-backend.onrender.com`)։
 
@@ -173,7 +173,7 @@ npm run backend
 **Ի՞նչ է տեղի ունենում այս հրամանով՝**
 - Ավտոմատ ստուգվում և ստեղծվում է Python-ի վիրտուալ միջավայրը (`python_backend/venv`):
 - Տեղադրվում են բոլոր անհրաժեշտ գրադարանները (`requirements.txt`):
-- Առաջին գործարկման ժամանակ Hugging Face-ից ներբեռնվում է Whisper նեյրոնային ցանցը՝ **իրական ժամանակում տոկոսային պրոգրես բարով (`%`)**:
+- Առաջին գործարկման ժամանակ Hugging Face-ից ներբեռնվում է `facebook/seamless-m4t-v2-large` նեյրոնային ցանցը՝ **իրական ժամանակում տոկոսային պրոգրես բարով (`%`)**:
 - Գործարկվում է FastAPI սերվերը `http://127.0.0.1:8000` հասցեով (ակտիվ նեյրոնային ճանաչմամբ և WebSocket հոսքով)։
 
 ---

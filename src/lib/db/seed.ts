@@ -43,7 +43,7 @@ export const INITIAL_SPECIAL_TERMS = [
   { term: "Linux", category: "technology" },
   { term: "Windows", category: "technology" },
   { term: "BarBar", category: "brand" },
-  { term: "Whisper", category: "technology" },
+  { term: "SeamlessM4T", category: "technology" },
   { term: "Hugging Face", category: "brand" },
 ];
 

@@ -7,15 +7,15 @@ services:
     name: barbar-backend
     runtime: python
     region: frankfurt # or oregon
-    plan: free # Free tier has 512MB RAM limit; 'base' model uses only ~150MB
+    plan: standard # SeamlessM4T-v2-large requires GPU or >=8GB RAM tier
     buildCommand: pip install --upgrade pip && pip install -r python_backend/requirements.txt
     startCommand: cd python_backend && uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
-      - key: WHISPER_MODEL
-        value: base
+      - key: ASR_MODEL
+        value: facebook/seamless-m4t-v2-large
       - key: CORS_ORIGINS
         value: "*"
 

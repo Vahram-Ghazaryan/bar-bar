@@ -34,7 +34,7 @@ export function LiveMicrophoneTranscriber({
   onTranscriptionError,
   armenianizationEnabled = true,
   punctuationEnabled = true,
-  modelIdentifier = "base",
+  modelIdentifier = "facebook/seamless-m4t-v2-large",
 }: LiveMicrophoneTranscriberProps) {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>("");

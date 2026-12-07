@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     const armenianizationEnabled = formData.get("armenianization") !== "false";
     const punctuationEnabled = formData.get("punctuation") !== "false";
     const modelIdentifier =
-      (formData.get("modelId") as string) || "base";
+      (formData.get("modelId") as string) || "facebook/seamless-m4t-v2-large";
 
     if (!file) {
       return NextResponse.json({ success: false, error: "Ֆայլը ընտրված չէ:" }, { status: 400 });
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
 
       console.log(`[BarBar ASR API] Connecting to Python backend at ${pythonBackendUrl}/api/v1/transcribe ...`);
       const controller = new AbortController();
-      // Generous timeout for Whisper inference (180 seconds)
+      // Generous timeout for SeamlessM4T v2 inference (180 seconds)
       const timeoutId = setTimeout(() => controller.abort(), 180000);
 
       const res = await fetch(`${pythonBackendUrl}/api/v1/transcribe`, {

@@ -72,7 +72,7 @@ export const CLIENT_SPECIAL_TERMS = new Set([
   "linux",
   "windows",
   "barbar",
-  "whisper",
+  "seamlessm4t",
 ]);
 
 export const CLIENT_PROTECTED_TERMS = CLIENT_SPECIAL_TERMS;

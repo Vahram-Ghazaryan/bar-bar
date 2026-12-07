@@ -61,7 +61,7 @@ DEFAULT_SPECIAL_TERMS: Set[str] = {
     "google", "apple", "microsoft", "amazon", "meta",
     "whatsapp", "zoom", "slack", "github", "gitlab", "docker",
     "python", "javascript", "typescript", "react", "nextjs", "next.js", "node",
-    "nodejs", "postgres", "postgresql", "sqlite", "fastapi", "linux", "windows", "android", "ios", "barbar", "whisper", "openai",
+    "nodejs", "postgres", "postgresql", "sqlite", "fastapi", "linux", "windows", "android", "ios", "barbar", "seamlessm4t", "openai",
 }
 
 # Backward compatibility alias

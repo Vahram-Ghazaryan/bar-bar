@@ -1,10 +1,8 @@
 from .base import ISpeechRecognitionEngine
-from .hf_whisper import HuggingFaceArmenianWhisperEngine
-from .transformers_engine import HuggingFaceTransformersEngine
+from .seamless_m4t import SeamlessM4TSpeechEngine, DEFAULT_SEAMLESS_MODEL_ID
 
 __all__ = [
     "ISpeechRecognitionEngine",
-    "HuggingFaceArmenianWhisperEngine",
-    "HuggingFaceTransformersEngine"
+    "SeamlessM4TSpeechEngine",
+    "DEFAULT_SEAMLESS_MODEL_ID",
 ]
-

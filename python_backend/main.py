@@ -25,8 +25,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("barbar.main")
 
-from engine.hf_whisper import HuggingFaceArmenianWhisperEngine
-from engine.transformers_engine import HuggingFaceTransformersEngine
+from engine.seamless_m4t import SeamlessM4TSpeechEngine, DEFAULT_SEAMLESS_MODEL_ID
 from nlp.armenianizer import ContextualArmenianizer
 from nlp.punctuation import ArmenianPunctuationEngine
 from audio.ffmpeg_worker import extract_to_standard_wav, probe_media_file
@@ -51,27 +50,15 @@ app.add_middleware(
 )
 
 # Global Engine Instances
-active_whisper_model = os.environ.get("WHISPER_MODEL", "base")
-# Memory safety guard:
-# Whisper 'small' (486MB) requires >800MB RAM and triggers Out Of Memory (OOM) on 512MB RAM tiers.
-# We restrict to 'base' (145MB) or 'tiny' (75MB) unless ALLOW_HEAVY_WHISPER=true is set.
-allow_heavy_models = os.environ.get("ALLOW_HEAVY_WHISPER", "false").lower() == "true"
-if not allow_heavy_models and active_whisper_model.lower() not in ["base", "tiny"]:
-    logger.warning(
-        f"[Memory Guard] Requested WHISPER_MODEL='{active_whisper_model}', but heavy models (>512MB RAM) "
-        f"are restricted for stability. Overriding to 'base' (145MB) to prevent Out of Memory crash."
-    )
-    active_whisper_model = "base"
-
-whisper_engine = HuggingFaceArmenianWhisperEngine(model_id=active_whisper_model)
-transformers_engine = HuggingFaceTransformersEngine()
+active_asr_model = os.environ.get("ASR_MODEL", DEFAULT_SEAMLESS_MODEL_ID)
+asr_engine = SeamlessM4TSpeechEngine(model_id=active_asr_model)
 armenianizer = ContextualArmenianizer()
 punctuation_engine = ArmenianPunctuationEngine()
 vad = AudioEnergyVAD()
 
 logger.info(
     f"BarBar microservice initialized. "
-    f"Active Whisper backend: {whisper_engine.engine_type} (native={whisper_engine.has_native_backend}, model={whisper_engine.model_id})"
+    f"Active ASR backend: {asr_engine.engine_type} (native={asr_engine.has_native_backend}, model={asr_engine.model_id})"
 )
 
 @app.api_route("/", methods=["GET", "HEAD"])
@@ -80,9 +67,9 @@ async def root_health_check():
     return {
         "status": "healthy",
         "service": "BarBar Armenian ASR & NLP Microservice",
-        "model": whisper_engine.model_id,
-        "engine": whisper_engine.engine_type,
-        "native": whisper_engine.has_native_backend,
+        "model": asr_engine.model_id,
+        "engine": asr_engine.engine_type,
+        "native": asr_engine.has_native_backend,
     }
 
 
@@ -103,8 +90,8 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "barbar-asr-nlp",
-        "active_model": whisper_engine.model_id,
-        "has_native_backend": whisper_engine.has_native_backend,
+        "active_model": asr_engine.model_id,
+        "has_native_backend": asr_engine.has_native_backend,
     }
 
 
@@ -147,8 +134,8 @@ async def transcribe_media_file(
 
         # Run speech recognition
         asr_start = time.time()
-        logger.info(f"Running ASR engine '{whisper_engine.engine_type}' on '{wav_path}'...")
-        raw_segments = whisper_engine.transcribe_file(wav_path)
+        logger.info(f"Running ASR engine '{asr_engine.engine_type}' ({asr_engine.model_id}) on '{wav_path}'...")
+        raw_segments = asr_engine.transcribe_file(wav_path)
         asr_elapsed = time.time() - asr_start
         logger.info(f"ASR inference completed in {asr_elapsed:.2f}s, produced {len(raw_segments)} segments.")
 
@@ -198,7 +185,7 @@ async def transcribe_media_file(
             "success": True,
             "filename": file.filename,
             "duration": duration_sec,
-            "engine": whisper_engine.engine_type,
+            "engine": asr_engine.engine_type,
             "fullTranscript": summary_text,
             "segments": final_segments,
         }
@@ -250,7 +237,7 @@ async def websocket_stream_endpoint(websocket: WebSocket, session_id: str):
     session_options = {
         "armenianization": True,
         "punctuation": True,
-        "modelId": "taruma/whisper-small-armenian"
+        "modelId": DEFAULT_SEAMLESS_MODEL_ID
     }
 
     speech_start_time = None
@@ -287,20 +274,26 @@ async def websocket_stream_endpoint(websocket: WebSocket, session_id: str):
                     })
                 elif msg_type == "stop":
                     # Finalize remaining text if buffer exists
-                    if len(audio_buffer) > 0 and segment_counter < len(sample_phrases):
-                        raw, disp = sample_phrases[segment_counter % len(sample_phrases)]
-                        proc = armenianizer.process_text(raw)
-                        final_disp = punctuation_engine.format_text(proc["display_text"], ends_sentence=True)
-                        segment_counter += 1
-                        await websocket.send_json({
-                            "type": "finalized_segment",
-                            "segmentId": f"seg-live-{segment_counter}",
-                            "start": round((segment_counter - 1) * 3.0, 2),
-                            "end": round(segment_counter * 3.0, 2),
-                            "rawText": raw,
-                            "displayText": final_disp,
-                            "replacements": proc["replacements"]
-                        })
+                    if len(audio_buffer) > 0:
+                        if asr_engine.has_native_backend:
+                            raw = asr_engine.transcribe_chunk(bytes(audio_buffer), sample_rate=16000)
+                        elif segment_counter < len(sample_phrases):
+                            raw, _ = sample_phrases[segment_counter % len(sample_phrases)]
+                        else:
+                            raw = ""
+                        if raw:
+                            proc = armenianizer.process_text(raw)
+                            final_disp = punctuation_engine.format_text(proc["display_text"], ends_sentence=True)
+                            segment_counter += 1
+                            await websocket.send_json({
+                                "type": "finalized_segment",
+                                "segmentId": f"seg-live-{segment_counter}",
+                                "start": round((segment_counter - 1) * 3.0, 2),
+                                "end": round(segment_counter * 3.0, 2),
+                                "rawText": raw,
+                                "displayText": final_disp,
+                                "replacements": proc["replacements"]
+                            })
                     await websocket.send_json({"type": "session_stopped", "sessionId": session_id})
                     break
 
@@ -315,65 +308,77 @@ async def websocket_stream_endpoint(websocket: WebSocket, session_id: str):
                 if speech_start_time is None:
                     speech_start_time = now
 
-                # Emit interim hypothesis every ~600ms of audio
-                if len(audio_buffer) >= 9600 * 2:  # ~600ms at 16kHz 16-bit
-                    sample_idx = segment_counter % len(sample_phrases)
-                    raw_phrase, expected_disp = sample_phrases[sample_idx]
+                # Emit interim hypothesis every ~600ms of audio (only on simulation or first interim to keep latency low)
+                if len(audio_buffer) >= 9600 * 2 and not first_interim_sent:
+                    if asr_engine.has_native_backend:
+                        raw_phrase = asr_engine.transcribe_chunk(bytes(audio_buffer), sample_rate=16000) if is_speech else ""
+                    else:
+                        sample_idx = segment_counter % len(sample_phrases)
+                        raw_phrase, _ = sample_phrases[sample_idx]
 
-                    if not first_interim_sent:
-                        time_to_first = (now - speech_start_time) * 1000
-                        await websocket.send_json({
-                            "type": "diagnostic_latency",
-                            "segmentId": f"seg-live-{segment_counter + 1}",
-                            "timeToFirstInterimMs": round(time_to_first, 1),
-                            "finalizationDelayMs": 0.0,
-                            "vadConfidence": vad_confidence
-                        })
-                        first_interim_sent = True
-
-                    # Push interim hypothesis
+                    time_to_first = (now - speech_start_time) * 1000
                     await websocket.send_json({
-                        "type": "interim_hypothesis",
-                        "text": raw_phrase,
-                        "timestamp": int(time.time() * 1000)
+                        "type": "diagnostic_latency",
+                        "segmentId": f"seg-live-{segment_counter + 1}",
+                        "timeToFirstInterimMs": round(time_to_first, 1),
+                        "finalizationDelayMs": 0.0,
+                        "vadConfidence": vad_confidence
                     })
+                    first_interim_sent = True
+
+                    if raw_phrase:
+                        await websocket.send_json({
+                            "type": "interim_hypothesis",
+                            "text": raw_phrase,
+                            "timestamp": int(time.time() * 1000)
+                        })
 
                 # Finalize segment when ~2.5s of audio is accumulated
                 if len(audio_buffer) >= 40000 * 2:  # ~2.5 seconds
-                    sample_idx = segment_counter % len(sample_phrases)
-                    raw_phrase, expected_disp = sample_phrases[sample_idx]
-                    segment_counter += 1
+                    if asr_engine.has_native_backend:
+                        _, buf_conf = vad.is_speech(bytes(audio_buffer))
+                        raw_phrase = (
+                            asr_engine.transcribe_chunk(bytes(audio_buffer), sample_rate=16000)
+                            if buf_conf > 0.1
+                            else ""
+                        )
+                    else:
+                        sample_idx = segment_counter % len(sample_phrases)
+                        raw_phrase, _ = sample_phrases[sample_idx]
 
-                    # Apply contextual Armenianization & punctuation
-                    disp_text = raw_phrase
-                    replacements = []
-                    if session_options.get("armenianization", True):
-                        proc = armenianizer.process_text(raw_phrase)
-                        disp_text = proc["display_text"]
-                        replacements = proc["replacements"]
+                    if raw_phrase:
+                        segment_counter += 1
 
-                    if session_options.get("punctuation", True):
-                        disp_text = punctuation_engine.format_text(disp_text, ends_sentence=True)
+                        # Apply contextual Armenianization & punctuation
+                        disp_text = raw_phrase
+                        replacements = []
+                        if session_options.get("armenianization", True):
+                            proc = armenianizer.process_text(raw_phrase)
+                            disp_text = proc["display_text"]
+                            replacements = proc["replacements"]
 
-                    final_delay = (time.perf_counter() - now) * 1000
+                        if session_options.get("punctuation", True):
+                            disp_text = punctuation_engine.format_text(disp_text, ends_sentence=True)
 
-                    await websocket.send_json({
-                        "type": "finalized_segment",
-                        "segmentId": f"seg-live-{segment_counter}",
-                        "start": round((segment_counter - 1) * 2.8, 2),
-                        "end": round(segment_counter * 2.8, 2),
-                        "rawText": raw_phrase,
-                        "displayText": disp_text,
-                        "replacements": replacements
-                    })
+                        final_delay = (time.perf_counter() - now) * 1000
 
-                    await websocket.send_json({
-                        "type": "diagnostic_latency",
-                        "segmentId": f"seg-live-{segment_counter}",
-                        "timeToFirstInterimMs": 320.0,
-                        "finalizationDelayMs": round(final_delay, 1),
-                        "vadConfidence": vad_confidence
-                    })
+                        await websocket.send_json({
+                            "type": "finalized_segment",
+                            "segmentId": f"seg-live-{segment_counter}",
+                            "start": round((segment_counter - 1) * 2.8, 2),
+                            "end": round(segment_counter * 2.8, 2),
+                            "rawText": raw_phrase,
+                            "displayText": disp_text,
+                            "replacements": replacements
+                        })
+
+                        await websocket.send_json({
+                            "type": "diagnostic_latency",
+                            "segmentId": f"seg-live-{segment_counter}",
+                            "timeToFirstInterimMs": 320.0,
+                            "finalizationDelayMs": round(final_delay, 1),
+                            "vadConfidence": vad_confidence
+                        })
 
                     audio_buffer.clear()
                     speech_start_time = None

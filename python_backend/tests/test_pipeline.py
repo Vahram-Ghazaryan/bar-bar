@@ -16,6 +16,7 @@ backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
+from engine.seamless_m4t import SeamlessM4TSpeechEngine, DEFAULT_SEAMLESS_MODEL_ID
 from nlp.armenianizer import ContextualArmenianizer
 from nlp.punctuation import ArmenianPunctuationEngine
 from evaluation.metrics import evaluate_transcription
@@ -54,6 +55,11 @@ class TestBarBarPipeline(unittest.TestCase):
         self.assertGreater(res["wer"], 0.0)
         self.assertLess(res["wer"], 1.0)
         self.assertIn("cer", res)
+
+    def test_seamless_m4t_engine_default_model(self):
+        engine = SeamlessM4TSpeechEngine()
+        self.assertEqual(engine.model_id, DEFAULT_SEAMLESS_MODEL_ID)
+        self.assertEqual(DEFAULT_SEAMLESS_MODEL_ID, "facebook/seamless-m4t-v2-large")
 
 
 if __name__ == "__main__":
