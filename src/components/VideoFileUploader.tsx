@@ -5,6 +5,7 @@ import { UploadCloud, Video, CheckCircle2, AlertCircle, Loader2, Play, X, Film }
 
 interface VideoFileUploaderProps {
   onTranscriptionComplete: (data: any) => void;
+  onTranscriptionError?: (message: string) => void;
   armenianizationEnabled?: boolean;
   punctuationEnabled?: boolean;
   modelIdentifier?: string;
@@ -14,6 +15,7 @@ const SUPPORTED_VIDEO_EXTENSIONS = [".mp4", ".avi", ".mkv", ".mov", ".webm"];
 
 export function VideoFileUploader({
   onTranscriptionComplete,
+  onTranscriptionError,
   armenianizationEnabled = true,
   punctuationEnabled = true,
   modelIdentifier = "base",
@@ -117,8 +119,10 @@ export function VideoFileUploader({
       onTranscriptionComplete(data.session);
     } catch (err: any) {
       console.error("[BarBar UI] Video transcription error:", err);
+      const message = err.message || "Տեսանյութի աուդիոյի առանձնացման անհաջողություն";
       setStatus("failed");
-      setErrorMessage(err.message || "Տեսանյութի աուդիոյի առանձնացման անհաջողություն");
+      setErrorMessage(message);
+      onTranscriptionError?.(message);
     }
   };
 

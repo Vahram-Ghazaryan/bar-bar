@@ -80,6 +80,14 @@ export default function WorkspacePage() {
     setSegments((prev) => [...prev, segment]);
   };
 
+  const handleTranscriptionError = () => {
+    setSegments([]);
+    setInterimText("");
+    setCurrentSessionId(undefined);
+    setTotalDuration(0);
+    localStorage.removeItem("barbar_current_draft");
+  };
+
   const handleSaveToHistory = async () => {
     if (!currentSessionId) {
       // Create session first
@@ -278,6 +286,7 @@ export default function WorkspacePage() {
         {activeTab === "audio_file" && (
           <AudioFileUploader
             onTranscriptionComplete={handleTranscriptionComplete}
+            onTranscriptionError={handleTranscriptionError}
             armenianizationEnabled={armenianizationEnabled}
             punctuationEnabled={punctuationEnabled}
             modelIdentifier={activeModel}
@@ -287,6 +296,7 @@ export default function WorkspacePage() {
         {activeTab === "video_file" && (
           <VideoFileUploader
             onTranscriptionComplete={handleTranscriptionComplete}
+            onTranscriptionError={handleTranscriptionError}
             armenianizationEnabled={armenianizationEnabled}
             punctuationEnabled={punctuationEnabled}
             modelIdentifier={activeModel}
@@ -298,6 +308,7 @@ export default function WorkspacePage() {
             onSegmentFinalized={handleLiveSegmentFinalized}
             onInterimText={setInterimText}
             onRecordingStateChange={setIsLiveRecording}
+            onTranscriptionError={handleTranscriptionError}
             armenianizationEnabled={armenianizationEnabled}
             punctuationEnabled={punctuationEnabled}
             modelIdentifier={activeModel}

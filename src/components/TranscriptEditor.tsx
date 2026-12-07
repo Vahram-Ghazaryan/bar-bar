@@ -18,6 +18,7 @@ import {
   Eye,
   Info,
 } from "lucide-react";
+import { hasNonArmenianSymbol, NON_ARMENIAN_SYMBOL_ERROR } from "@/lib/nlp/validation";
 
 export interface SpanMetadata {
   spanId: string;
@@ -164,10 +165,16 @@ export function TranscriptEditor({
     }
   };
 
-  const totalWords = localSegments.reduce(
-    (acc, seg) => acc + (seg.finalizedText.trim() ? seg.finalizedText.trim().split(/\s+/).length : 0),
-    0
-  );
+  const hasInvalidContent =
+    localSegments.some((seg) => hasNonArmenianSymbol(seg.finalizedText)) ||
+    (interimText ? hasNonArmenianSymbol(interimText) : false);
+
+  const totalWords = hasInvalidContent
+    ? 0
+    : localSegments.reduce(
+        (acc, seg) => acc + (seg.finalizedText.trim() ? seg.finalizedText.trim().split(/\s+/).length : 0),
+        0
+      );
 
   return (
     <div className="flex flex-col bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800/80 shadow-card overflow-hidden transition-all">
@@ -239,17 +246,26 @@ export function TranscriptEditor({
 
       {/* Main Editable Workspace */}
       <div className="p-6 min-h-[320px] max-h-[550px] overflow-y-auto space-y-3.5 focus:outline-none">
-        {localSegments.length === 0 && !interimText && (
-          <div className="h-64 flex flex-col items-center justify-center text-center text-slate-400 dark:text-zinc-500">
-            <FileText className="w-12 h-12 mb-3 stroke-1 text-slate-300 dark:text-zinc-600" />
-            <p className="text-base font-semibold text-slate-600 dark:text-zinc-300">Սղագրության տեքստը դեռ դատարկ է</p>
-            <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1.5">
-              Ընտրեք աուդիո/տեսանյութ ֆայլ կամ միացրեք խոսափողը՝ խոսքը տեքստի վերածելու համար
-            </p>
+        {hasInvalidContent ? (
+          <div className="h-64 flex flex-col items-center justify-center text-center">
+            <div className="flex items-center gap-3 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/40 text-sm text-rose-700 dark:text-rose-400">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+              <span className="font-medium">{NON_ARMENIAN_SYMBOL_ERROR}</span>
+            </div>
           </div>
-        )}
+        ) : (
+          <>
+            {localSegments.length === 0 && !interimText && (
+              <div className="h-64 flex flex-col items-center justify-center text-center text-slate-400 dark:text-zinc-500">
+                <FileText className="w-12 h-12 mb-3 stroke-1 text-slate-300 dark:text-zinc-600" />
+                <p className="text-base font-semibold text-slate-600 dark:text-zinc-300">Սղագրության տեքստը դեռ դատարկ է</p>
+                <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1.5">
+                  Ընտրեք աուդիո/տեսանյութ ֆայլ կամ միացրեք խոսափողը՝ խոսքը տեքստի վերածելու համար
+                </p>
+              </div>
+            )}
 
-        {localSegments.map((segment, segIdx) => {
+            {localSegments.map((segment, segIdx) => {
           const isCurrentlyPlaying =
             currentPlaybackTime >= segment.startTime && currentPlaybackTime <= segment.endTime;
 
@@ -304,6 +320,8 @@ export function TranscriptEditor({
               {interimText}
             </div>
           </div>
+        )}
+          </>
         )}
       </div>
 

@@ -7,6 +7,7 @@ import {
 } from "@/lib/db/models";
 import { processArmenianization } from "@/lib/nlp/armenianizer";
 import { formatArmenianPunctuation } from "@/lib/nlp/punctuation";
+import { hasNonArmenianSymbol, NON_ARMENIAN_SYMBOL_ERROR } from "@/lib/nlp/validation";
 import { seedDatabaseIfEmpty } from "@/lib/db/seed";
 import { getSessionFromRequest } from "@/lib/auth/session";
 
@@ -116,6 +117,16 @@ export async function POST(req: NextRequest) {
 
         currentTime = endTime + 0.4;
       });
+    }
+
+    const invalidSegment = segmentsData.find((seg) =>
+      hasNonArmenianSymbol(seg.finalizedText ?? seg.rawText ?? "")
+    );
+    if (invalidSegment) {
+      return NextResponse.json(
+        { success: false, error: NON_ARMENIAN_SYMBOL_ERROR },
+        { status: 422 }
+      );
     }
 
     // Persist session to PostgreSQL / SQLite database

@@ -5,6 +5,7 @@ import { UploadCloud, FileAudio, CheckCircle2, AlertCircle, Loader2, Play, X } f
 
 interface AudioFileUploaderProps {
   onTranscriptionComplete: (data: any) => void;
+  onTranscriptionError?: (message: string) => void;
   armenianizationEnabled?: boolean;
   punctuationEnabled?: boolean;
   modelIdentifier?: string;
@@ -14,6 +15,7 @@ const SUPPORTED_EXTENSIONS = [".wav", ".mp3", ".m4a", ".flac", ".ogg"];
 
 export function AudioFileUploader({
   onTranscriptionComplete,
+  onTranscriptionError,
   armenianizationEnabled = true,
   punctuationEnabled = true,
   modelIdentifier = "base",
@@ -106,8 +108,10 @@ export function AudioFileUploader({
       setStatus("completed");
       onTranscriptionComplete(data.session);
     } catch (err: any) {
+      const message = err.message || "Ֆայլի մշակման անհաջողություն";
       setStatus("failed");
-      setErrorMessage(err.message || "Ֆայլի մշակման անհաջողություն");
+      setErrorMessage(message);
+      onTranscriptionError?.(message);
     }
   };
 

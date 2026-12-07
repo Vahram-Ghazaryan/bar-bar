@@ -9,6 +9,7 @@ MODEL_REPOS = {
     "base": "Systran/faster-whisper-base",
     "small": "Systran/faster-whisper-small",
     "medium": "Systran/faster-whisper-medium",
+    "large": "Systran/faster-whisper-large-v3",
     "large-v3": "Systran/faster-whisper-large-v3",
 }
 

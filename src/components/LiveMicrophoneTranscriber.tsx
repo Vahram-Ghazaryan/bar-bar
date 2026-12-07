@@ -15,11 +15,13 @@ import {
 } from "lucide-react";
 import { processArmenianization } from "@/lib/nlp/armenianizer";
 import { formatArmenianPunctuation } from "@/lib/nlp/punctuation";
+import { hasNonArmenianSymbol, NON_ARMENIAN_SYMBOL_ERROR } from "@/lib/nlp/validation";
 
 interface LiveMicrophoneTranscriberProps {
   onSegmentFinalized: (segment: any) => void;
   onInterimText: (text: string) => void;
   onRecordingStateChange: (isRecording: boolean) => void;
+  onTranscriptionError?: (message: string) => void;
   armenianizationEnabled?: boolean;
   punctuationEnabled?: boolean;
   modelIdentifier?: string;
@@ -29,6 +31,7 @@ export function LiveMicrophoneTranscriber({
   onSegmentFinalized,
   onInterimText,
   onRecordingStateChange,
+  onTranscriptionError,
   armenianizationEnabled = true,
   punctuationEnabled = true,
   modelIdentifier = "base",
@@ -44,6 +47,31 @@ export function LiveMicrophoneTranscriber({
     finalizationDelayMs?: number;
   }>({});
   const [backlogWarning, setBacklogWarning] = useState(false);
+  const [nonArmenianError, setNonArmenianError] = useState<string | null>(null);
+
+  const handleInterimOutput = (text: string) => {
+    if (hasNonArmenianSymbol(text)) {
+      onInterimText("");
+      setNonArmenianError(NON_ARMENIAN_SYMBOL_ERROR);
+      onTranscriptionError?.(NON_ARMENIAN_SYMBOL_ERROR);
+      return;
+    }
+    setNonArmenianError(null);
+    onInterimText(text);
+  };
+
+  const handleFinalizedOutput = (segment: any) => {
+    const textToValidate = segment.finalizedText ?? segment.rawText ?? "";
+    if (hasNonArmenianSymbol(textToValidate)) {
+      onInterimText("");
+      setNonArmenianError(NON_ARMENIAN_SYMBOL_ERROR);
+      onTranscriptionError?.(NON_ARMENIAN_SYMBOL_ERROR);
+      return;
+    }
+    setNonArmenianError(null);
+    onInterimText("");
+    onSegmentFinalized(segment);
+  };
 
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -109,6 +137,7 @@ export function LiveMicrophoneTranscriber({
   const startLiveSession = async () => {
     setPermissionDenied(false);
     setBacklogWarning(false);
+    setNonArmenianError(null);
 
     try {
       const constraints: MediaStreamConstraints = {
@@ -171,10 +200,9 @@ export function LiveMicrophoneTranscriber({
             const data = JSON.parse(event.data);
             console.log("[BarBar Live] Received WS message:", data.type);
             if (data.type === "interim_hypothesis") {
-              onInterimText(data.text);
+              handleInterimOutput(data.text);
             } else if (data.type === "finalized_segment") {
-              onInterimText("");
-              onSegmentFinalized({
+              handleFinalizedOutput({
                 sequenceOrder: Date.now(),
                 startTime: data.start,
                 endTime: data.end,
@@ -227,10 +255,10 @@ export function LiveMicrophoneTranscriber({
           // Client-side simulation fallback when standalone without python server
           chunkCount++;
           if (chunkCount === 6) {
-            onInterimText("վաղը պետք է գնամ meeting-ի");
+            handleInterimOutput("վաղը պետք է գնամ meeting-ի");
             setLatencyMetrics({ timeToFirstInterimMs: 280, finalizationDelayMs: 0 });
           } else if (chunkCount === 12) {
-            onInterimText("վաղը պետք է գնամ meeting-ի, հետո ուղարկեմ report-ը");
+            handleInterimOutput("վաղը պետք է գնամ meeting-ի, հետո ուղարկեմ report-ը");
           } else if (chunkCount === 20) {
             const raw = "վաղը պետք է գնամ meeting-ի, հետո ուղարկեմ report-ը";
             let disp = raw;
@@ -245,8 +273,7 @@ export function LiveMicrophoneTranscriber({
               disp = formatArmenianPunctuation(disp, true);
             }
 
-            onInterimText("");
-            onSegmentFinalized({
+            handleFinalizedOutput({
               sequenceOrder: 1,
               startTime: 0.0,
               endTime: 4.2,
@@ -396,6 +423,13 @@ export function LiveMicrophoneTranscriber({
               գաղտնիության կարգավորումներում (Privacy & Security → Microphone)։
             </p>
           </div>
+        </div>
+      )}
+
+      {nonArmenianError && (
+        <div className="p-4 rounded-3xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/40 text-sm text-rose-700 dark:text-rose-400 flex items-center gap-3">
+          <AlertTriangle className="w-5 h-5 text-rose-600 flex-shrink-0" />
+          <span>{nonArmenianError}</span>
         </div>
       )}
 
