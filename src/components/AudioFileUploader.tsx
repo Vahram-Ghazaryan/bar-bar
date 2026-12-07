@@ -148,11 +148,11 @@ export function AudioFileUploader({
             <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3.5 shadow-subtle">
               <UploadCloud className="w-7 h-7" />
             </div>
-            <p className="text-sm font-semibold text-slate-800 dark:text-zinc-200">
+            <p className="text-base font-semibold text-slate-800 dark:text-zinc-200">
               Քաշեք և գցեք աուդիո ֆայլը այստեղ կամ{" "}
               <span className="text-indigo-600 dark:text-indigo-400 hover:underline">ընտրեք</span>
             </p>
-            <p className="text-xs text-slate-400 dark:text-zinc-500 mt-1">
+            <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1.5">
               Աջակցվող ձևաչափեր՝ WAV, MP3, M4A, FLAC, OGG
             </p>
           </div>
@@ -163,10 +163,10 @@ export function AudioFileUploader({
                 <FileAudio className="w-6 h-6" />
               </div>
               <div className="flex flex-col">
-                <span className="text-sm font-semibold text-slate-800 dark:text-zinc-200 truncate max-w-xs sm:max-w-md">
+                <span className="text-base font-semibold text-slate-800 dark:text-zinc-200 truncate max-w-xs sm:max-w-md">
                   {selectedFile.name}
                 </span>
-                <span className="text-xs text-slate-400 dark:text-zinc-500">
+                <span className="text-sm text-slate-500 dark:text-zinc-400">
                   {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB • Աուդիո ձայնագրություն
                 </span>
               </div>
@@ -188,8 +188,8 @@ export function AudioFileUploader({
 
       {/* Progress & Multi-stage status */}
       {(status === "preprocessing" || status === "transcribing" || status === "completed") && (
-        <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 space-y-2">
-          <div className="flex items-center justify-between text-xs">
+        <div className="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-card space-y-2.5">
+          <div className="flex items-center justify-between text-sm">
             <span className="font-medium text-slate-700 dark:text-zinc-300 flex items-center gap-2">
               {status === "preprocessing" && (
                 <>
@@ -224,7 +224,7 @@ export function AudioFileUploader({
 
       {/* Error Notice */}
       {errorMessage && (
-        <div className="flex items-center gap-2 p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/40 text-xs text-rose-700 dark:text-rose-400">
+        <div className="flex items-center gap-2.5 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/40 text-sm text-rose-700 dark:text-rose-400">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{errorMessage}</span>
         </div>
@@ -236,9 +236,9 @@ export function AudioFileUploader({
           <button
             type="button"
             onClick={handleStartTranscription}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm transition-all active:scale-95"
+            className="flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm transition-all active:scale-95"
           >
-            <Play className="w-3.5 h-3.5 fill-current" />
+            <Play className="w-4 h-4 fill-current" />
             <span>Սկսել սղագրումը</span>
           </button>
         </div>

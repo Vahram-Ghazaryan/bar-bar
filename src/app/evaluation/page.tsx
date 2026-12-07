@@ -34,29 +34,29 @@ export default function EvaluationPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="pb-2 border-b border-slate-200/60 dark:border-zinc-800/60">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 flex items-center gap-2">
-          <BarChart2 className="w-5 h-5 text-indigo-600" />
+      {/* Header Card */}
+      <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-card">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 flex items-center gap-2.5">
+          <BarChart2 className="w-6 h-6 text-indigo-600" />
           Մոդելի գնահատում և ճշգրտության չափում (WER / CER)
         </h1>
-        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+        <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
           Փորձարարական գնահատման համակարգ՝ Word Error Rate (WER) և Character Error Rate (CER) (AC-005, Section 10)։
         </p>
       </div>
 
       {/* Model Benchmark Comparison Table (FR-027) */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-subtle space-y-3">
+      <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-card space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-800 dark:text-zinc-100 flex items-center gap-2">
-            <Layers className="w-4 h-4 text-indigo-500" />
+          <h2 className="text-base font-semibold text-slate-800 dark:text-zinc-100 flex items-center gap-2">
+            <Layers className="w-5 h-5 text-indigo-500" />
             Հայերեն ASR մոդելների համեմատական աղյուսակ
           </h2>
-          <span className="text-[11px] text-slate-400">Փորձարարական տվյալներ</span>
+          <span className="text-xs text-slate-400">Փորձարարական տվյալներ</span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 dark:bg-zinc-800/60 text-slate-500 dark:text-zinc-400">
               <tr>
                 <th className="py-2.5 px-3 font-semibold rounded-l-xl">Մոդել</th>
@@ -118,49 +118,49 @@ export default function EvaluationPage() {
       {/* Interactive WER / CER Benchmark Calculator */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Input Panel */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-subtle space-y-4">
-          <h2 className="text-sm font-semibold text-slate-800 dark:text-zinc-100 flex items-center gap-2">
-            <Calculator className="w-4 h-4 text-indigo-500" />
+        <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-card space-y-4">
+          <h2 className="text-base font-semibold text-slate-800 dark:text-zinc-100 flex items-center gap-2">
+            <Calculator className="w-5 h-5 text-indigo-500" />
             Ինտերակտիվ WER & CER հաշվիչ
           </h2>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+            <label className="text-sm font-medium text-slate-600 dark:text-zinc-400">
               Ստուգիչ տեքստ (Ground Truth Reference)՝
             </label>
             <textarea
               rows={3}
               value={reference}
               onChange={(e) => setReference(e.target.value)}
-              className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs text-slate-800 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none font-sans"
+              className="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-800 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none font-sans"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+            <label className="text-sm font-medium text-slate-600 dark:text-zinc-400">
               Մոդելի սղագրած տեքստ (Hypothesis)՝
             </label>
             <textarea
               rows={3}
               value={hypothesis}
               onChange={(e) => setHypothesis(e.target.value)}
-              className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs text-slate-800 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none font-sans"
+              className="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-800 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none font-sans"
             />
           </div>
 
           <button
             onClick={handleCalculate}
             disabled={isCalculating}
-            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm transition-all active:scale-95 disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm transition-all active:scale-95 disabled:opacity-50"
           >
-            <Play className="w-3.5 h-3.5 fill-current" />
+            <Play className="w-4 h-4 fill-current" />
             <span>{isCalculating ? "Հաշվարկվում է..." : "Հաշվել WER և CER"}</span>
           </button>
         </div>
 
         {/* Results Metrics Panel */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-subtle space-y-4">
-          <h2 className="text-sm font-semibold text-slate-800 dark:text-zinc-100">
+        <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-card space-y-4">
+          <h2 className="text-base font-semibold text-slate-800 dark:text-zinc-100">
             Արդյունքներ և մանրամասն վիճակագրություն
           </h2>
 
@@ -169,32 +169,32 @@ export default function EvaluationPage() {
               {/* Score Cards */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50">
-                  <span className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                  <span className="text-sm text-indigo-600 dark:text-indigo-400 font-medium">
                     Word Error Rate (WER)
                   </span>
-                  <div className="text-2xl font-bold text-indigo-700 dark:text-indigo-300 mt-1 font-mono">
+                  <div className="text-3xl font-bold text-indigo-700 dark:text-indigo-300 mt-1 font-mono">
                     {result.werPercent}%
                   </div>
-                  <span className="text-[10px] text-slate-400 mt-0.5 block">
+                  <span className="text-xs text-slate-500 dark:text-zinc-400 mt-1 block">
                     Գործակից՝ {result.wer}
                   </span>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/50">
-                  <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                  <span className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
                     Character Error Rate (CER)
                   </span>
-                  <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-1 font-mono">
+                  <div className="text-3xl font-bold text-emerald-700 dark:text-emerald-300 mt-1 font-mono">
                     {result.cerPercent}%
                   </div>
-                  <span className="text-[10px] text-slate-400 mt-0.5 block">
+                  <span className="text-xs text-slate-500 dark:text-zinc-400 mt-1 block">
                     Գործակից՝ {result.cer}
                   </span>
                 </div>
               </div>
 
               {/* Error Decomposition Table */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/50 text-xs space-y-2">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-800/50 text-sm space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Փոխարինումներ (Substitutions, S)՝</span>
                   <span className="font-mono font-semibold text-slate-800 dark:text-zinc-200">

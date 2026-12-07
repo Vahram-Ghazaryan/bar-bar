@@ -129,35 +129,35 @@ function HistoryContent() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/60 dark:border-zinc-800/60">
+      {/* Header Card */}
+      <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 flex items-center gap-2">
-            <History className="w-5 h-5 text-indigo-600" />
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 flex items-center gap-2.5">
+            <History className="w-6 h-6 text-indigo-600" />
             Սղագրությունների պատմություն
           </h1>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
             Տեղային պատմություն՝ ավարտված և ընդհատված բոլոր աշխատանքներով (FR-040)։
           </p>
         </div>
 
         {/* Search & Filter Bar */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <form onSubmit={handleSearchSubmit} className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="Որոնել ըստ վերնագրի..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 pr-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs text-slate-800 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-48 sm:w-64"
+              className="pl-10 pr-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm text-slate-800 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 w-56 sm:w-64"
             />
           </form>
 
           <select
             value={modeFilter}
             onChange={(e) => setModeFilter(e.target.value)}
-            className="text-xs py-1.5 px-3 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-200 focus:outline-none"
+            className="text-sm py-2 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 focus:outline-none"
           >
             <option value="all">Բոլոր ռեժիմները</option>
             <option value="audio_file">Աուդիո ֆայլեր</option>
@@ -169,28 +169,28 @@ function HistoryContent() {
 
       {/* Session Cards Grid / Table */}
       {isLoading ? (
-        <div className="p-12 text-center text-xs text-slate-400 dark:text-zinc-500">
+        <div className="p-12 text-center text-sm text-slate-400 dark:text-zinc-500">
           Բեռնվում է պատմությունը...
         </div>
       ) : sessions.length === 0 ? (
-        <div className="p-12 text-center bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800/80">
-          <FileText className="w-10 h-10 text-slate-300 dark:text-zinc-600 mx-auto mb-2" />
-          <p className="text-sm font-semibold text-slate-700 dark:text-zinc-300">
+        <div className="p-12 text-center bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800/80 shadow-card">
+          <FileText className="w-12 h-12 text-slate-300 dark:text-zinc-600 mx-auto mb-3" />
+          <p className="text-base font-semibold text-slate-700 dark:text-zinc-300">
             Սղագրություններ չեն գտնվել
           </p>
-          <p className="text-xs text-slate-400 dark:text-zinc-500 mt-1">
+          <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1.5">
             Կատարեք աուդիոյի, տեսանյութի կամ կենդանի խոսքի սղագրում՝ այստեղ պահպանելու համար։
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {sessions.map((session) => (
             <div
               key={session.id}
-              className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 hover:shadow-card transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+              className="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-subtle hover:shadow-card transition-all flex flex-col justify-between gap-4"
             >
-              <div className="flex items-start gap-3 flex-1 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200/60 dark:border-zinc-700/60 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <div className="flex items-start gap-3.5 flex-1 min-w-0">
+                <div className="w-11 h-11 rounded-2xl bg-slate-50 dark:bg-zinc-800 border border-slate-200/60 dark:border-zinc-700/60 flex items-center justify-center flex-shrink-0 mt-0.5">
                   {getModeIcon(session.mode)}
                 </div>
 
@@ -201,19 +201,19 @@ function HistoryContent() {
                         type="text"
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
-                        className="text-sm font-semibold px-2 py-0.5 rounded border border-indigo-400 bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100"
+                        className="text-base font-semibold px-2.5 py-1 rounded-lg border border-indigo-400 bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100"
                         autoFocus
                       />
                       <button
                         onClick={() => handleRename(session.id)}
-                        className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+                        className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg"
                       >
                         <Check className="w-4 h-4" />
                       </button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-slate-800 dark:text-zinc-100 truncate">
+                      <h3 className="text-base font-semibold text-slate-800 dark:text-zinc-100 truncate">
                         {session.title}
                       </h3>
                       <button
@@ -224,12 +224,12 @@ function HistoryContent() {
                         className="text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300"
                         title="Խմբագրել վերնագիրը"
                       >
-                        <Edit2 className="w-3 h-3" />
+                        <Edit2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400 dark:text-zinc-500 mt-1">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-zinc-400 mt-1.5">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
                       {new Date(session.createdAt).toLocaleDateString("hy-AM", {
@@ -257,7 +257,7 @@ function HistoryContent() {
               </div>
 
               {/* Actions */}
-              <div className="flex items-center gap-2 self-end sm:self-center">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800/70">
                 <button
                   onClick={() => {
                     localStorage.setItem(
@@ -271,9 +271,9 @@ function HistoryContent() {
                     );
                     window.location.href = "/";
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100 transition-colors"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100 transition-colors"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-4 h-4" />
                   <span>Բացել</span>
                 </button>
 

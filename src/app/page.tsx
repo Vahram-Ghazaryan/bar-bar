@@ -125,85 +125,151 @@ export default function WorkspacePage() {
 
   return (
     <div className="space-y-6">
-      {/* Top Banner / Hero Intro */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200/60 dark:border-zinc-800/60">
+      {/* Top Hero Card */}
+      <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
-            Հայերեն խոսքի սղագրում (Speech-to-Text)
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
+            Հայերեն խոսքի սղագրում
           </h1>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-sm sm:text-base text-slate-500 dark:text-zinc-400 mt-1">
             Սղագրեք աուդիո ֆայլեր, առանձնացրեք խոսքը տեսանյութերից կամ թելադրեք կենդանի խոսափողով։
           </p>
         </div>
 
         {/* Quick Toggles: Armenianization & Punctuation */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Armenianization Toggle (FR-031) */}
           <button
             onClick={() => setArmenianizationEnabled(!armenianizationEnabled)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-medium border transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-medium border transition-all ${
               armenianizationEnabled
-                ? "bg-indigo-50/80 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-800/60"
-                : "bg-white dark:bg-zinc-900 text-slate-400 border-slate-200 dark:border-zinc-800"
+                ? "bg-indigo-50/80 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-800/60 shadow-subtle"
+                : "bg-slate-50 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 border-slate-200 dark:border-zinc-700"
             }`}
             title="Համատեքստային հայերենացում (օր. meeting-ի -> հանդիպման)"
           >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+            <Sparkles className="w-4 h-4 text-indigo-500" />
             <span>Հայերենացում՝ {armenianizationEnabled ? "Միացված" : "Անջատված"}</span>
           </button>
 
           {/* Punctuation Toggle */}
           <button
             onClick={() => setPunctuationEnabled(!punctuationEnabled)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-medium border transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-medium border transition-all ${
               punctuationEnabled
-                ? "bg-indigo-50/80 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-800/60"
-                : "bg-white dark:bg-zinc-900 text-slate-400 border-slate-200 dark:border-zinc-800"
+                ? "bg-indigo-50/80 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-800/60 shadow-subtle"
+                : "bg-slate-50 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 border-slate-200 dark:border-zinc-700"
             }`}
             title="Հայերեն վերջակետ (։) և կետադրություն"
           >
-            <span className="font-bold text-indigo-500">։</span>
+            <span className="font-bold text-base leading-none text-indigo-500">։</span>
             <span>Կետադրություն՝ {punctuationEnabled ? "Միացված" : "Անջատված"}</span>
           </button>
         </div>
       </div>
 
-      {/* Main Mode Tabs (Audio / Video / Live) */}
-      <div className="flex items-center gap-1.5 p-1.5 bg-slate-100/70 dark:bg-zinc-900/70 rounded-2xl border border-slate-200/60 dark:border-zinc-800/60 max-w-fit">
+      {/* Mode Selection Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <button
           onClick={() => setActiveTab("audio_file")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+          className={`text-left p-5 rounded-3xl border transition-all flex items-start gap-4 ${
             activeTab === "audio_file"
-              ? "bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-300 shadow-sm"
-              : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+              ? "bg-white dark:bg-zinc-900 border-indigo-500 dark:border-indigo-500 ring-2 ring-indigo-500/20 shadow-card"
+              : "bg-white/80 dark:bg-zinc-900/70 border-slate-200/80 dark:border-zinc-800/80 hover:border-indigo-300 dark:hover:border-zinc-700 hover:shadow-subtle"
           }`}
         >
-          <FileAudio className="w-4 h-4" />
-          <span>Աուդիո ֆայլ</span>
+          <div
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors ${
+              activeTab === "audio_file"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400"
+            }`}
+          >
+            <FileAudio className="w-6 h-6" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+                Աուդիո ֆայլ
+              </h2>
+              {activeTab === "audio_file" && (
+                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">
+                  Ակտիվ
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
+              Վերբեռնեք WAV, MP3, M4A, FLAC կամ OGG ֆայլեր
+            </p>
+          </div>
         </button>
 
         <button
           onClick={() => setActiveTab("video_file")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+          className={`text-left p-5 rounded-3xl border transition-all flex items-start gap-4 ${
             activeTab === "video_file"
-              ? "bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-300 shadow-sm"
-              : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+              ? "bg-white dark:bg-zinc-900 border-indigo-500 dark:border-indigo-500 ring-2 ring-indigo-500/20 shadow-card"
+              : "bg-white/80 dark:bg-zinc-900/70 border-slate-200/80 dark:border-zinc-800/80 hover:border-indigo-300 dark:hover:border-zinc-700 hover:shadow-subtle"
           }`}
         >
-          <Film className="w-4 h-4" />
-          <span>Տեսանյութ</span>
+          <div
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors ${
+              activeTab === "video_file"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400"
+            }`}
+          >
+            <Film className="w-6 h-6" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+                Տեսանյութ
+              </h2>
+              {activeTab === "video_file" && (
+                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">
+                  Ակտիվ
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
+              Առանձնացրեք և սղագրեք խոսքը տեսանյութից
+            </p>
+          </div>
         </button>
 
         <button
           onClick={() => setActiveTab("live_microphone")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+          className={`text-left p-5 rounded-3xl border transition-all flex items-start gap-4 ${
             activeTab === "live_microphone"
-              ? "bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-300 shadow-sm"
-              : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+              ? "bg-white dark:bg-zinc-900 border-indigo-500 dark:border-indigo-500 ring-2 ring-indigo-500/20 shadow-card"
+              : "bg-white/80 dark:bg-zinc-900/70 border-slate-200/80 dark:border-zinc-800/80 hover:border-indigo-300 dark:hover:border-zinc-700 hover:shadow-subtle"
           }`}
         >
-          <Mic className="w-4 h-4" />
-          <span>Կենդանի խոսք</span>
+          <div
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors ${
+              activeTab === "live_microphone"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400"
+            }`}
+          >
+            <Mic className="w-6 h-6" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+                Կենդանի խոսք
+              </h2>
+              {activeTab === "live_microphone" && (
+                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">
+                  Ակտիվ
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
+              Թելադրեք ուղիղ խոսափողով՝ իրական ժամանակում
+            </p>
+          </div>
         </button>
       </div>
 

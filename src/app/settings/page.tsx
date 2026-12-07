@@ -69,66 +69,66 @@ function SettingsContent() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-slate-200/60 dark:border-zinc-800/60">
+      {/* Header Card */}
+      <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 flex items-center gap-2">
-            <Settings className="w-5 h-5 text-indigo-600" />
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 flex items-center gap-2.5">
+            <Settings className="w-6 h-6 text-indigo-600" />
             Համակարգի կարգավորումներ
           </h1>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
             Կառավարեք խոսափողի, սղագրման մոդելների և տեքստային մշակման պարամետրերը (UI-005, UI-006)։
           </p>
         </div>
 
         <button
           onClick={handleSave}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm transition-all active:scale-95"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm transition-all active:scale-95"
         >
           {savedNotice ? <Check className="w-4 h-4 text-emerald-300" /> : <Save className="w-4 h-4" />}
           <span>{savedNotice ? "Պահպանվեց" : "Պահպանել կարգավորումները"}</span>
         </button>
       </div>
 
-      <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-5">
         {/* 0. Authenticated User Profile */}
         {user && (
-          <div className="p-5 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800/80 shadow-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/50 flex items-center justify-center">
-                <User className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+          <div className="p-6 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800/80 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/50 flex items-center justify-center">
+                <User className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 dark:text-zinc-100">
+                <h2 className="text-base font-semibold text-slate-800 dark:text-zinc-100">
                   {user.fullName}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
-                  <Mail className="w-3 h-3" />
+                <p className="text-sm text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5" />
                   <span>{user.email}</span>
                 </p>
               </div>
             </div>
-            <span className="text-[11px] px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 font-medium self-start sm:self-center">
+            <span className="text-xs px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 font-medium self-start sm:self-center">
               Անհատական հաշիվն ակտիվ է
             </span>
           </div>
         )}
 
         {/* 1. Hardware & Microphone */}
-        <div className="p-5 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800/80 shadow-subtle space-y-3">
-          <h2 className="text-sm font-semibold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
-            <Mic className="w-4 h-4 text-indigo-500" />
+        <div className="p-6 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800/80 shadow-card space-y-4">
+          <h2 className="text-base font-semibold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
+            <Mic className="w-5 h-5 text-indigo-500" />
             Խոսափողի կարգավորումներ (UI-005)
           </h2>
 
           <div className="space-y-2">
-            <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+            <label className="text-sm font-medium text-slate-600 dark:text-zinc-400">
               Մուտքային ձայնային սարք (Microphone Device)՝
             </label>
             <select
               value={selectedDevice}
               onChange={(e) => setSelectedDevice(e.target.value)}
-              className="w-full text-xs py-2 px-3 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full text-sm py-2.5 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
               {devices.map((d, i) => (
                 <option key={d.deviceId || i} value={d.deviceId}>
@@ -139,7 +139,7 @@ function SettingsContent() {
             </select>
           </div>
 
-          <label className="flex items-center gap-2.5 pt-1 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
+          <label className="flex items-center gap-2.5 pt-1 text-sm text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={saveLiveAudio}
@@ -151,20 +151,20 @@ function SettingsContent() {
         </div>
 
         {/* 2. Speech Recognition Model Selection */}
-        <div className="p-5 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800/80 shadow-subtle space-y-3">
-          <h2 className="text-sm font-semibold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
-            <Cpu className="w-4 h-4 text-indigo-500" />
+        <div className="p-6 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800/80 shadow-card space-y-4">
+          <h2 className="text-base font-semibold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
+            <Cpu className="w-5 h-5 text-indigo-500" />
             Հայերեն ճանաչման մոդել (FR-027, UI-006)
           </h2>
 
           <div className="space-y-2">
-            <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+            <label className="text-sm font-medium text-slate-600 dark:text-zinc-400">
               Ակտիվ ASR մոդել (Hugging Face Repository ID)՝
             </label>
             <select
               value={activeModel}
               onChange={(e) => setActiveModel(e.target.value)}
-              className="w-full text-xs py-2 px-3 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full text-sm py-2.5 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
               <option value="small">
                 whisper-small (Faster-Whisper CTranslate2 — Առաջարկվող իրական հայերեն ASR)
@@ -183,14 +183,14 @@ function SettingsContent() {
         </div>
 
         {/* 3. Text Processing & Armenianization */}
-        <div className="p-5 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800/80 shadow-subtle space-y-3">
-          <h2 className="text-sm font-semibold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-indigo-500" />
+        <div className="p-6 bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200/80 dark:border-zinc-800/80 shadow-card space-y-4">
+          <h2 className="text-base font-semibold text-slate-800 dark:text-zinc-200 flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-indigo-500" />
             Տեքստային մշակում և հայերենացում
           </h2>
 
-          <div className="space-y-2.5">
-            <label className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
+          <div className="space-y-3">
+            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={armenianization}
@@ -202,7 +202,7 @@ function SettingsContent() {
               </span>
             </label>
 
-            <label className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
+            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={punctuation}
@@ -214,7 +214,7 @@ function SettingsContent() {
               </span>
             </label>
 
-            <label className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
+            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={includeBom}
@@ -227,7 +227,7 @@ function SettingsContent() {
             </label>
 
             <div className="pt-2 flex items-center gap-3">
-              <label className="text-xs text-slate-600 dark:text-zinc-400">
+              <label className="text-sm text-slate-600 dark:text-zinc-400">
                 Պարբերությունների դադարի շեմ (վայրկյան)՝
               </label>
               <input
@@ -237,7 +237,7 @@ function SettingsContent() {
                 max="10.0"
                 value={pauseThreshold}
                 onChange={(e) => setPauseThreshold(e.target.value)}
-                className="w-20 text-xs py-1.5 px-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 font-mono"
+                className="w-24 text-sm py-2 px-3 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-zinc-200 font-mono"
               />
             </div>
           </div>

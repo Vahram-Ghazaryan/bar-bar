@@ -55,7 +55,7 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 backdrop-blur-md bg-white/75 dark:bg-zinc-950/75 border-b border-slate-200/70 dark:border-zinc-800/70 transition-colors">
+    <header className="sticky top-0 z-40 w-full overflow-x-clip backdrop-blur-md bg-white/75 dark:bg-zinc-950/75 border-b border-slate-200/70 dark:border-zinc-800/70 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
         {/* Brand Logo & Slogan */}
         <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
@@ -64,21 +64,18 @@ export function Navbar() {
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-lg tracking-tight text-slate-900 dark:text-zinc-100">
+              <span className="font-bold text-xl tracking-tight text-slate-900 dark:text-zinc-100">
                 BarBar
               </span>
-              <span className="text-[10px] font-medium tracking-wide uppercase px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/40 whitespace-nowrap">
-                Armenian ASR
-              </span>
             </div>
-            <span className="text-[11px] text-slate-400 dark:text-zinc-500 font-light tracking-wide -mt-0.5 whitespace-nowrap">
+            <span className="text-xs text-slate-500 dark:text-zinc-400 font-normal tracking-wide -mt-0.5 whitespace-nowrap">
               Խոսքդ՝ բառ առ բառ։
             </span>
           </div>
         </Link>
 
         {/* Navigation Tabs (Subtle & Delicate) */}
-        <nav className="hidden md:flex items-center gap-0.5 bg-slate-100/70 dark:bg-zinc-900/70 p-1 rounded-2xl border border-slate-200/50 dark:border-zinc-800/50 shrink-0">
+        <nav className="hidden lg:flex items-center gap-0.5 bg-slate-100/70 dark:bg-zinc-900/70 p-1 rounded-2xl border border-slate-200/50 dark:border-zinc-800/50 min-w-0">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -88,14 +85,14 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 title={isLocked ? `${item.label} (Անհրաժեշտ է մուտք գործել)` : item.label}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
+                className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${
                   isActive
                     ? "bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-300 shadow-sm"
                     : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:bg-white/40 dark:hover:bg-zinc-800/40"
                 }`}
               >
                 <Icon
-                  className={`w-3.5 h-3.5 shrink-0 ${
+                  className={`w-4 h-4 shrink-0 ${
                     isActive ? "text-indigo-600 dark:text-indigo-300" : "text-slate-400"
                   }`}
                 />
@@ -110,8 +107,8 @@ export function Navbar() {
 
         {/* Right Tools: Engine Badge, Auth Actions & Theme Toggle */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/40 text-[11px] leading-none text-emerald-700 dark:text-emerald-400 whitespace-nowrap shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+          <div className="hidden 2xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/40 text-xs leading-none text-emerald-700 dark:text-emerald-400 whitespace-nowrap shrink-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <span className="font-medium">Հայերեն մոդել պատրաստ է</span>
           </div>
 
@@ -121,17 +118,17 @@ export function Navbar() {
                 <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                   <div
                     title={user.email}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100/80 dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 text-xs font-medium text-slate-700 dark:text-zinc-200 whitespace-nowrap"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 text-sm font-medium text-slate-700 dark:text-zinc-200 whitespace-nowrap"
                   >
-                    <User className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <User className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                     <span className="max-w-[110px] truncate">{user.fullName}</span>
                   </div>
                   <button
                     onClick={logout}
                     title="Դուրս գալ համակարգից"
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors whitespace-nowrap shrink-0"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium text-slate-600 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors whitespace-nowrap shrink-0"
                   >
-                    <LogOut className="w-3.5 h-3.5 shrink-0" />
+                    <LogOut className="w-4 h-4 shrink-0" />
                     <span className="hidden lg:inline">Ելք</span>
                   </button>
                 </div>
@@ -139,20 +136,20 @@ export function Navbar() {
                 <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                   <Link
                     href="/login"
-                    className={`flex items-center gap-1 px-2.5 lg:px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${
                       pathname === "/login"
                         ? "bg-slate-200/70 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100"
                         : "text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800/80"
                     }`}
                   >
-                    <LogIn className="w-3.5 h-3.5 shrink-0" />
+                    <LogIn className="w-4 h-4 shrink-0" />
                     <span>Մուտք</span>
                   </Link>
                   <Link
                     href="/register"
-                    className="flex items-center gap-1 px-2.5 lg:px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm whitespace-nowrap transition-all"
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm whitespace-nowrap transition-all"
                   >
-                    <UserPlus className="w-3.5 h-3.5 shrink-0" />
+                    <UserPlus className="w-4 h-4 shrink-0" />
                     <span>Գրանցում</span>
                   </Link>
                 </div>
@@ -172,7 +169,7 @@ export function Navbar() {
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
-            className="md:hidden p-2 rounded-xl text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
+            className="lg:hidden p-2 rounded-xl text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -181,7 +178,7 @@ export function Navbar() {
 
       {/* Mobile Dropdown Navigation */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200/60 dark:border-zinc-800/60 bg-white dark:bg-zinc-950 px-4 py-3 space-y-2">
+        <div className="lg:hidden border-t border-slate-200/60 dark:border-zinc-800/60 bg-white dark:bg-zinc-950 px-4 py-3 space-y-2">
           <div className="grid grid-cols-1 gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
