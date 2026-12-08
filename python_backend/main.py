@@ -13,7 +13,20 @@ import json
 import uuid
 import tempfile
 import logging
+from pathlib import Path
 from typing import Dict, Any, Optional
+
+try:
+    from dotenv import load_dotenv
+
+    root_env = Path(__file__).resolve().parent.parent / ".env"
+    if root_env.exists():
+        load_dotenv(dotenv_path=root_env, override=False)
+except ImportError:
+    pass
+
+if os.environ.get("HF_TOKEN") is not None and not os.environ["HF_TOKEN"].strip():
+    os.environ.pop("HF_TOKEN", None)
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,6 +41,7 @@ logger = logging.getLogger("barbar.main")
 from engine.seamless_m4t import SeamlessM4TSpeechEngine, DEFAULT_SEAMLESS_MODEL_ID
 from nlp.armenianizer import ContextualArmenianizer
 from nlp.punctuation import ArmenianPunctuationEngine
+from nlp.llm_postprocessor import LLMPostProcessor
 from audio.ffmpeg_worker import extract_to_standard_wav, probe_media_file
 from audio.vad import AudioEnergyVAD
 from evaluation.metrics import evaluate_transcription
@@ -54,11 +68,13 @@ active_asr_model = os.environ.get("ASR_MODEL", DEFAULT_SEAMLESS_MODEL_ID)
 asr_engine = SeamlessM4TSpeechEngine(model_id=active_asr_model)
 armenianizer = ContextualArmenianizer()
 punctuation_engine = ArmenianPunctuationEngine()
+llm_postprocessor = LLMPostProcessor()
 vad = AudioEnergyVAD()
 
 logger.info(
     f"BarBar microservice initialized. "
-    f"Active ASR backend: {asr_engine.engine_type} (native={asr_engine.has_native_backend}, model={asr_engine.model_id})"
+    f"Active ASR backend: {asr_engine.engine_type} (native={asr_engine.has_native_backend}, model={asr_engine.model_id}), "
+    f"LLM: {llm_postprocessor.provider}/{llm_postprocessor.model} (configured={llm_postprocessor.is_configured()})"
 )
 
 @app.api_route("/", methods=["GET", "HEAD"])
@@ -70,6 +86,9 @@ async def root_health_check():
         "model": asr_engine.model_id,
         "engine": asr_engine.engine_type,
         "native": asr_engine.has_native_backend,
+        "llm_provider": llm_postprocessor.provider,
+        "llm_model": llm_postprocessor.model,
+        "llm_configured": llm_postprocessor.is_configured(),
     }
 
 
@@ -77,6 +96,7 @@ class TextProcessingRequest(BaseModel):
     text: str
     armenianization: bool = True
     punctuation: bool = True
+    llm_enabled: bool = True
     ends_sentence: bool = True
 
 
@@ -100,6 +120,7 @@ async def transcribe_media_file(
     file: UploadFile = File(...),
     armenianization: bool = Form(True),
     punctuation: bool = Form(True),
+    llm_enabled: bool = Form(True),
     model_id: Optional[str] = Form(None)
 ):
     """Processes audio or video media file, extracts audio via FFmpeg,
@@ -139,10 +160,12 @@ async def transcribe_media_file(
         asr_elapsed = time.time() - asr_start
         logger.info(f"ASR inference completed in {asr_elapsed:.2f}s, produced {len(raw_segments)} segments.")
 
-        # Apply Armenianization and punctuation
-        logger.info(f"Applying NLP post-processing (Armenianization={armenianization}, Punctuation={punctuation})...")
+        # Apply Armenianization, punctuation, and optional LLM review
+        logger.info(
+            f"Applying NLP post-processing (Armenianization={armenianization}, "
+            f"Punctuation={punctuation}, LLM={llm_enabled})..."
+        )
         final_segments = []
-        full_transcript = []
 
         for idx, seg in enumerate(raw_segments):
             raw_text = seg["text"]
@@ -168,7 +191,16 @@ async def transcribe_media_file(
                 "confidence": seg.get("confidence", 0.95),
             }
             final_segments.append(seg_data)
-            full_transcript.append(disp_text)
+
+        if llm_enabled and final_segments:
+            reviewed_texts = llm_postprocessor.review_segments(
+                [s["finalizedText"] for s in final_segments],
+                apply_punctuation=punctuation,
+            )
+            for seg_data, reviewed_text in zip(final_segments, reviewed_texts):
+                seg_data["finalizedText"] = reviewed_text
+
+        full_transcript = [s["finalizedText"] for s in final_segments]
 
         # Clean temporary wav file
         if os.path.exists(wav_path):
@@ -214,6 +246,9 @@ async def process_text_pipeline(req: TextProcessingRequest):
     if req.punctuation:
         disp = punctuation_engine.format_text(disp, ends_sentence=req.ends_sentence)
 
+    if req.llm_enabled:
+        disp = llm_postprocessor.review_text(disp, apply_punctuation=req.punctuation)
+
     return {
         "raw_text": raw,
         "display_text": disp,
@@ -237,6 +272,7 @@ async def websocket_stream_endpoint(websocket: WebSocket, session_id: str):
     session_options = {
         "armenianization": True,
         "punctuation": True,
+        "llmEnabled": True,
         "modelId": DEFAULT_SEAMLESS_MODEL_ID
     }
 
@@ -359,6 +395,12 @@ async def websocket_stream_endpoint(websocket: WebSocket, session_id: str):
 
                         if session_options.get("punctuation", True):
                             disp_text = punctuation_engine.format_text(disp_text, ends_sentence=True)
+
+                        if session_options.get("llmEnabled", True):
+                            disp_text = llm_postprocessor.review_text(
+                                disp_text,
+                                apply_punctuation=session_options.get("punctuation", True),
+                            )
 
                         final_delay = (time.perf_counter() - now) * 1000
 

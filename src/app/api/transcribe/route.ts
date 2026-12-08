@@ -21,6 +21,7 @@ export async function POST(req: NextRequest) {
     const mode = (formData.get("mode") as string) || "audio_file";
     const armenianizationEnabled = formData.get("armenianization") !== "false";
     const punctuationEnabled = formData.get("punctuation") !== "false";
+    const llmEnabled = formData.get("llmEnabled") !== "false";
     const modelIdentifier =
       (formData.get("modelId") as string) || "facebook/seamless-m4t-v2-large";
 
@@ -45,6 +46,7 @@ export async function POST(req: NextRequest) {
       backendForm.append("file", file);
       backendForm.append("armenianization", String(armenianizationEnabled));
       backendForm.append("punctuation", String(punctuationEnabled));
+      backendForm.append("llm_enabled", String(llmEnabled));
       backendForm.append("model_id", modelIdentifier);
 
       console.log(`[BarBar ASR API] Connecting to Python backend at ${pythonBackendUrl}/api/v1/transcribe ...`);

@@ -24,6 +24,7 @@ interface LiveMicrophoneTranscriberProps {
   onTranscriptionError?: (message: string) => void;
   armenianizationEnabled?: boolean;
   punctuationEnabled?: boolean;
+  llmEnabled?: boolean;
   modelIdentifier?: string;
 }
 
@@ -34,6 +35,7 @@ export function LiveMicrophoneTranscriber({
   onTranscriptionError,
   armenianizationEnabled = true,
   punctuationEnabled = true,
+  llmEnabled = true,
   modelIdentifier = "facebook/seamless-m4t-v2-large",
 }: LiveMicrophoneTranscriberProps) {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
@@ -189,6 +191,7 @@ export function LiveMicrophoneTranscriber({
               options: {
                 armenianization: armenianizationEnabled,
                 punctuation: punctuationEnabled,
+                llmEnabled,
                 modelId: modelIdentifier,
               },
             })

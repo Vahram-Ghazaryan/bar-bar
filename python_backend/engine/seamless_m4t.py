@@ -216,7 +216,7 @@ class SeamlessM4TSpeechEngine(ISpeechRecognitionEngine):
             return ""
 
         inputs = self.processor(
-            audios=audio_np,
+            audio=audio_np,
             sampling_rate=TARGET_SAMPLE_RATE,
             return_tensors="pt",
         )

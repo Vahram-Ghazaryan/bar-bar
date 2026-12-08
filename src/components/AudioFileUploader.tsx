@@ -4,10 +4,11 @@ import { useState, useRef, DragEvent } from "react";
 import { UploadCloud, FileAudio, CheckCircle2, AlertCircle, Loader2, Play, X } from "lucide-react";
 
 interface AudioFileUploaderProps {
-  onTranscriptionComplete: (data: any) => void;
+  onTranscriptionComplete: (data: any, mediaUrl?: string) => void;
   onTranscriptionError?: (message: string) => void;
   armenianizationEnabled?: boolean;
   punctuationEnabled?: boolean;
+  llmEnabled?: boolean;
   modelIdentifier?: string;
 }
 
@@ -18,6 +19,7 @@ export function AudioFileUploader({
   onTranscriptionError,
   armenianizationEnabled = true,
   punctuationEnabled = true,
+  llmEnabled = true,
   modelIdentifier = "facebook/seamless-m4t-v2-large",
 }: AudioFileUploaderProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -85,6 +87,7 @@ export function AudioFileUploader({
     formData.append("mode", "audio_file");
     formData.append("armenianization", String(armenianizationEnabled));
     formData.append("punctuation", String(punctuationEnabled));
+    formData.append("llmEnabled", String(llmEnabled));
     formData.append("modelId", modelIdentifier);
 
     try {
@@ -106,7 +109,8 @@ export function AudioFileUploader({
 
       setProgressPercent(100);
       setStatus("completed");
-      onTranscriptionComplete(data.session);
+      const mediaUrl = URL.createObjectURL(selectedFile);
+      onTranscriptionComplete(data.session, mediaUrl);
     } catch (err: any) {
       const message = err.message || "Ֆայլի մշակման անհաջողություն";
       setStatus("failed");

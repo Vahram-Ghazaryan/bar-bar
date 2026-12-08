@@ -21,6 +21,7 @@ function SettingsContent() {
   const [activeModel, setActiveModel] = useState("facebook/seamless-m4t-v2-large");
   const [armenianization, setArmenianization] = useState(true);
   const [punctuation, setPunctuation] = useState(true);
+  const [llmEnabled, setLlmEnabled] = useState(true);
   const [includeBom, setIncludeBom] = useState(true);
   const [saveLiveAudio, setSaveLiveAudio] = useState(false);
   const [pauseThreshold, setPauseThreshold] = useState("1.8");
@@ -50,6 +51,7 @@ function SettingsContent() {
     }
     if (merged.armenianization !== undefined) setArmenianization(merged.armenianization);
     if (merged.punctuation !== undefined) setPunctuation(merged.punctuation);
+    if (merged.llmEnabled !== undefined) setLlmEnabled(merged.llmEnabled);
     if (merged.includeBom !== undefined) setIncludeBom(merged.includeBom);
     if (merged.saveLiveAudio !== undefined) setSaveLiveAudio(merged.saveLiveAudio);
     if (merged.pauseThreshold) setPauseThreshold(merged.pauseThreshold);
@@ -61,6 +63,7 @@ function SettingsContent() {
       activeModel,
       armenianization,
       punctuation,
+      llmEnabled,
       includeBom,
       saveLiveAudio,
       pauseThreshold,
@@ -208,6 +211,23 @@ function SettingsContent() {
                 <strong>Ինքնաշխատ կետադրություն</strong> — կետերը փոխարինել հայերեն վերջակետով (։), կատարել մեծատառերի ուղղում (FR-034)
               </span>
             </label>
+
+            <div className="space-y-1">
+              <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={llmEnabled}
+                  onChange={(e) => setLlmEnabled(e.target.checked)}
+                  className="rounded text-indigo-600 focus:ring-indigo-500"
+                />
+                <span>
+                  <strong>LLM կետադրություն և վերջնական review (Default՝ Gemini)</strong> — բարելավում է կետադրությունը և ուղղում նախադասության վերջնական տեսքը
+                </span>
+              </label>
+              <p className="pl-6 text-xs text-amber-700 dark:text-amber-400">
+                Նշում․ LLM-ի միացումը կարող է դանդաղեցնել սղագրումը։
+              </p>
+            </div>
 
             <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
               <input
