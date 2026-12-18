@@ -41,7 +41,7 @@ export default function EvaluationPage() {
           Մոդելի գնահատում և ճշգրտության չափում (WER / CER)
         </h1>
         <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
-          Փորձարարական գնահատման համակարգ՝ Word Error Rate (WER) և Character Error Rate (CER) (AC-005, Section 10)։
+          Փորձարարական գնահատման համակարգ՝ Word Error Rate (WER) և Character Error Rate (CER)։
         </p>
       </div>
 

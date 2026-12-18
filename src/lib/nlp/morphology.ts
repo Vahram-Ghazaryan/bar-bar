@@ -89,17 +89,20 @@ const SUFFIX_PATTERNS = [
   /(-|–)?(ը|ն)$/i,
 ];
 
-export function splitStemSuffix(token: string): {
+export function getStemSuffixCandidates(token: string): Array<{
   stem: string;
   suffix: string;
   hyphen?: string;
-} {
+}> {
   const clean = token.trim();
+  const candidates: Array<{ stem: string; suffix: string; hyphen?: string }> = [];
+  const seen = new Set<string>();
 
   if (clean.includes("-")) {
     const parts = clean.split("-");
     if (parts.length === 2 && /^[ա-ֆԱ-Ֆ]+$/.test(parts[1])) {
-      return { stem: parts[0], suffix: parts[1], hyphen: "-" };
+      seen.add(`${parts[0]}|${parts[1]}`);
+      candidates.push({ stem: parts[0], suffix: parts[1], hyphen: "-" });
     }
   }
 
@@ -109,13 +112,26 @@ export function splitStemSuffix(token: string): {
       const stem = clean.slice(0, match.index);
       const suffix = match[2];
       const hyphen = match[1] || "";
-      if (stem) {
-        return { stem, suffix, hyphen };
+      const key = `${stem}|${suffix}`;
+      if (stem && !seen.has(key)) {
+        seen.add(key);
+        candidates.push({ stem, suffix, hyphen });
       }
     }
   }
 
-  return { stem: clean, suffix: "" };
+  if (!seen.has(`${clean}|`)) {
+    candidates.push({ stem: clean, suffix: "" });
+  }
+  return candidates;
+}
+
+export function splitStemSuffix(token: string): {
+  stem: string;
+  suffix: string;
+  hyphen?: string;
+} {
+  return getStemSuffixCandidates(token)[0] || { stem: token.trim(), suffix: "" };
 }
 
 export function inflectArmenianLemma(lemma: string, suffix: string): string {

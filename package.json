@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "db:init": "node scripts/init-db.mjs",
+    "db:migrate": "node scripts/migrate-db.mjs",
     "backend": "./run_backend.sh",
     "build": "next build --webpack",
     "start": "next start",

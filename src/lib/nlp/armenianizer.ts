@@ -1,4 +1,4 @@
-import { splitStemSuffix, inflectArmenianLemma } from "./morphology";
+import { splitStemSuffix, getStemSuffixCandidates, inflectArmenianLemma } from "./morphology";
 
 export interface ArmenianizationReplacement {
   spanId: string;
@@ -20,68 +20,13 @@ export interface ArmenianizationResult {
   replacements: ArmenianizationReplacement[];
 }
 
-export const CLIENT_GLOSSARY: Record<string, { lemma: string; category: string; confidence: number }> = {
-  meeting: { lemma: "հանդիպում", category: "business", confidence: 0.95 },
-  report: { lemma: "հաշվետվություն", category: "business", confidence: 0.95 },
-  call: { lemma: "զանգ", category: "everyday", confidence: 0.9 },
-  email: { lemma: "նամակ", category: "technology", confidence: 0.95 },
-  mail: { lemma: "նամակ", category: "technology", confidence: 0.9 },
-  project: { lemma: "նախագիծ", category: "business", confidence: 0.95 },
-  task: { lemma: "առաջադրանք", category: "business", confidence: 0.92 },
-  deadline: { lemma: "վերջնաժամկետ", category: "business", confidence: 0.95 },
-  team: { lemma: "թիմ", category: "business", confidence: 0.9 },
-  presentation: { lemma: "շնորհանդես", category: "business", confidence: 0.92 },
-  client: { lemma: "հաճախորդ", category: "business", confidence: 0.92 },
-  customer: { lemma: "հաճախորդ", category: "business", confidence: 0.9 },
-  feedback: { lemma: "արձագանք", category: "business", confidence: 0.92 },
-  update: { lemma: "թարմացում", category: "technology", confidence: 0.9 },
-  link: { lemma: "հղում", category: "technology", confidence: 0.92 },
-  document: { lemma: "փաստաթուղթ", category: "office", confidence: 0.95 },
-  message: { lemma: "հաղորդագրություն", category: "technology", confidence: 0.92 },
-  bug: { lemma: "խնդիր", category: "technology", confidence: 0.9 },
-  developer: { lemma: "ծրագրավորող", category: "technology", confidence: 0.92 },
-  interview: { lemma: "հարցազրույց", category: "business", confidence: 0.95 },
-  schedule: { lemma: "ժամանակացույց", category: "business", confidence: 0.92 },
-};
-
-export const CLIENT_SPECIAL_TERMS = new Set([
-  "google",
-  "apple",
-  "microsoft",
-  "amazon",
-  "meta",
-  "facebook",
-  "instagram",
-  "whatsapp",
-  "telegram",
-  "zoom",
-  "slack",
-  "github",
-  "docker",
-  "python",
-  "javascript",
-  "typescript",
-  "react",
-  "nextjs",
-  "next.js",
-  "node",
-  "postgres",
-  "postgresql",
-  "sqlite",
-  "fastapi",
-  "linux",
-  "windows",
-  "barbar",
-  "seamlessm4t",
-]);
-
-export const CLIENT_PROTECTED_TERMS = CLIENT_SPECIAL_TERMS;
+export type GlossaryMap = Record<string, { lemma: string; category?: string; confidence?: number }>;
 
 export function processArmenianization(
   text: string,
   options: {
     enabled?: boolean;
-    customGlossary?: Record<string, { lemma: string; category?: string; confidence?: number }>;
+    customGlossary?: GlossaryMap;
     specialTerms?: Set<string>;
     protectedTerms?: Set<string>;
   } = {}
@@ -90,8 +35,16 @@ export function processArmenianization(
     return { rawText: text, displayText: text, replacements: [] };
   }
 
-  const glossary = { ...CLIENT_GLOSSARY, ...(options.customGlossary || {}) };
-  const specialSet = options.specialTerms || options.protectedTerms || CLIENT_SPECIAL_TERMS;
+  const glossary: GlossaryMap = {};
+  for (const [k, v] of Object.entries(options.customGlossary || {})) {
+    const normalizedKey = k.trim().toLowerCase();
+    if (normalizedKey) {
+      glossary[normalizedKey] = v;
+    }
+  }
+
+  const rawSpecial = options.specialTerms || options.protectedTerms || new Set<string>();
+  const specialSet = new Set(Array.from(rawSpecial).map((t) => t.trim().toLowerCase()).filter(Boolean));
 
   const replacements: ArmenianizationReplacement[] = [];
   const words = text.split(/(\s+)/);
@@ -109,19 +62,33 @@ export function processArmenianization(
     const trailingPunct = punctMatch ? punctMatch[1] : "";
     const coreToken = punctMatch ? part.slice(0, punctMatch.index) : part;
 
-    const lowerCore = coreToken.toLowerCase().replace(/[^\w-]/g, "");
+    const lowerCore = coreToken.toLowerCase().replace(/[^\p{L}\p{N}.-]/gu, "");
     const { stem, suffix } = splitStemSuffix(coreToken);
-    const stemLower = stem.toLowerCase().replace(/[^\w-]/g, "");
+    const stemLower = stem.toLowerCase().replace(/[^\p{L}\p{N}.-]/gu, "");
 
-    if (specialSet.has(lowerCore) || specialSet.has(stemLower)) {
+    if (!coreToken || specialSet.has(lowerCore) || specialSet.has(stemLower)) {
       processedSegments.push(part);
       charCursor += part.length;
       continue;
     }
 
-    if (glossary[stemLower]) {
-      const entry = glossary[stemLower];
-      const inflected = inflectArmenianLemma(entry.lemma, suffix);
+    let entry = glossary[lowerCore];
+    let matchedStem = coreToken;
+    let matchedSuffix = "";
+    if (!entry) {
+      for (const cand of getStemSuffixCandidates(coreToken)) {
+        const candLower = cand.stem.toLowerCase().replace(/[^\p{L}\p{N}.-]/gu, "");
+        if (glossary[candLower]) {
+          entry = glossary[candLower];
+          matchedStem = cand.stem;
+          matchedSuffix = cand.suffix;
+          break;
+        }
+      }
+    }
+
+    if (entry) {
+      const inflected = inflectArmenianLemma(entry.lemma, matchedSuffix);
       const replacementText = inflected + trailingPunct;
       const spanId = `span-${Math.random().toString(36).substring(2, 9)}`;
 
@@ -130,8 +97,8 @@ export function processArmenianization(
         originalToken: part,
         replacedWith: replacementText,
         lemma: entry.lemma,
-        stem,
-        suffix,
+        stem: matchedStem,
+        suffix: matchedSuffix,
         startIndex: charCursor,
         endIndex: charCursor + replacementText.length,
         confidence: entry.confidence || 0.92,
@@ -153,4 +120,3 @@ export function processArmenianization(
     replacements,
   };
 }
-

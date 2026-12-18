@@ -50,6 +50,24 @@ export function LiveMicrophoneTranscriber({
   }>({});
   const [backlogWarning, setBacklogWarning] = useState(false);
   const [nonArmenianError, setNonArmenianError] = useState<string | null>(null);
+  const dictionaryRef = useRef<{ glossary: Record<string, any>; specialTerms: string[] }>({
+    glossary: {},
+    specialTerms: [],
+  });
+
+  useEffect(() => {
+    fetch("/api/dictionary")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success) {
+          dictionaryRef.current = {
+            glossary: data.glossary || {},
+            specialTerms: data.specialTerms || [],
+          };
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleInterimOutput = (text: string) => {
     if (hasNonArmenianSymbol(text)) {
@@ -64,7 +82,7 @@ export function LiveMicrophoneTranscriber({
 
   const handleFinalizedOutput = (segment: any) => {
     const textToValidate = segment.finalizedText ?? segment.rawText ?? "";
-    if (hasNonArmenianSymbol(textToValidate)) {
+    if (hasNonArmenianSymbol(textToValidate, dictionaryRef.current.specialTerms)) {
       onInterimText("");
       setNonArmenianError(NON_ARMENIAN_SYMBOL_ERROR);
       onTranscriptionError?.(NON_ARMENIAN_SYMBOL_ERROR);
@@ -193,6 +211,8 @@ export function LiveMicrophoneTranscriber({
                 punctuation: punctuationEnabled,
                 llmEnabled,
                 modelId: modelIdentifier,
+                glossary: dictionaryRef.current.glossary,
+                specialTerms: dictionaryRef.current.specialTerms,
               },
             })
           );
@@ -268,7 +288,10 @@ export function LiveMicrophoneTranscriber({
             let replacements: any[] = [];
 
             if (armenianizationEnabled) {
-              const res = processArmenianization(raw);
+              const res = processArmenianization(raw, {
+                customGlossary: dictionaryRef.current.glossary,
+                specialTerms: new Set(dictionaryRef.current.specialTerms),
+              });
               disp = res.displayText;
               replacements = res.replacements;
             }

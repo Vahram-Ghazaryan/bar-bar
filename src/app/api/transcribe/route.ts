@@ -9,12 +9,15 @@ import { processArmenianization } from "@/lib/nlp/armenianizer";
 import { formatArmenianPunctuation } from "@/lib/nlp/punctuation";
 import { hasNonArmenianSymbol, NON_ARMENIAN_SYMBOL_ERROR } from "@/lib/nlp/validation";
 import { seedDatabaseIfEmpty } from "@/lib/db/seed";
+import { loadDictionaryForUser } from "@/lib/db/dictionary";
 import { getSessionFromRequest } from "@/lib/auth/session";
 
 export async function POST(req: NextRequest) {
   try {
     await seedDatabaseIfEmpty();
     const authSession = await getSessionFromRequest(req);
+    const { glossaryMap, specialTerms } = await loadDictionaryForUser(authSession?.userId);
+    const specialSet = new Set(specialTerms.map((t) => t.toLowerCase()));
 
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
@@ -48,6 +51,8 @@ export async function POST(req: NextRequest) {
       backendForm.append("punctuation", String(punctuationEnabled));
       backendForm.append("llm_enabled", String(llmEnabled));
       backendForm.append("model_id", modelIdentifier);
+      backendForm.append("glossary_json", JSON.stringify(glossaryMap));
+      backendForm.append("special_terms_json", JSON.stringify(specialTerms));
 
       console.log(`[BarBar ASR API] Connecting to Python backend at ${pythonBackendUrl}/api/v1/transcribe ...`);
       const controller = new AbortController();
@@ -98,7 +103,10 @@ export async function POST(req: NextRequest) {
         let replacements: any[] = [];
 
         if (armenianizationEnabled) {
-          const armResult = processArmenianization(raw);
+          const armResult = processArmenianization(raw, {
+            customGlossary: glossaryMap,
+            specialTerms: specialSet,
+          });
           disp = armResult.displayText;
           replacements = armResult.replacements;
         }
@@ -122,7 +130,7 @@ export async function POST(req: NextRequest) {
     }
 
     const invalidSegment = segmentsData.find((seg) =>
-      hasNonArmenianSymbol(seg.finalizedText ?? seg.rawText ?? "")
+      hasNonArmenianSymbol(seg.finalizedText ?? seg.rawText ?? "", specialTerms)
     );
     if (invalidSegment) {
       return NextResponse.json(

@@ -98,14 +98,17 @@ IRREGULAR_DECLENSIONS: Dict[str, Dict[str, str]] = {
 }
 
 
-def split_stem_suffix(token: str) -> Tuple[str, str, Optional[str]]:
-    """Splits a token into stem and suffix."""
+def iter_stem_suffix_candidates(token: str):
+    """Yields candidate (stem, suffix, hyphen) splits in priority order."""
     clean_token = token.strip()
+    seen = set()
 
     if "-" in clean_token:
         parts = clean_token.rsplit("-", 1)
         if len(parts) == 2 and re.match(r"^[ա-ֆԱ-Ֆ]+$", parts[1]):
-            return parts[0], parts[1], "-"
+            cand = (parts[0], parts[1], "-")
+            seen.add((cand[0], cand[1]))
+            yield cand
 
     for pattern, _ in SUFFIXES_PATTERN:
         match = re.search(pattern, clean_token, re.IGNORECASE)
@@ -113,10 +116,19 @@ def split_stem_suffix(token: str) -> Tuple[str, str, Optional[str]]:
             suffix = match.group(2)
             hyphen = match.group(1) or ""
             stem = clean_token[:match.start()]
-            if stem:
-                return stem, suffix, hyphen
+            if stem and (stem, suffix) not in seen:
+                seen.add((stem, suffix))
+                yield stem, suffix, hyphen
 
-    return clean_token, "", None
+    if (clean_token, "") not in seen:
+        yield clean_token, "", None
+
+
+def split_stem_suffix(token: str) -> Tuple[str, str, Optional[str]]:
+    """Splits a token into stem and suffix."""
+    for cand in iter_stem_suffix_candidates(token):
+        return cand
+    return token.strip(), "", None
 
 
 def inflect_armenian_lemma(armenian_lemma: str, suffix: str) -> str:

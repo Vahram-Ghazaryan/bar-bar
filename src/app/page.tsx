@@ -163,6 +163,10 @@ export default function WorkspacePage() {
       {/* Top Hero Card */}
       <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800/80 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 mb-2.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/40 text-xs leading-none text-emerald-700 dark:text-emerald-400">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <span className="font-medium">Հայերեն մոդել պատրաստ է</span>
+          </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
             Հայերեն խոսքի սղագրում
           </h1>
