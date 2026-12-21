@@ -60,8 +60,9 @@ class ArmenianPunctuationEngine:
 
         formatted = text.strip()
 
-        # 1. Replace ASCII period with Armenian full stop (։)
+        # 1. Replace ASCII period (and trailing colon used as full stop) with Armenian full stop (։)
         formatted = re.sub(r"\.(?=\s|$)", "։", formatted)
+        formatted = re.sub(r":\s*$", "։", formatted)
 
         # 2. Fix spaces around Armenian punctuation: no space before '։', one space after
         formatted = re.sub(r"\s+։", "։", formatted)

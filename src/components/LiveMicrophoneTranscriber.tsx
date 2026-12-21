@@ -41,6 +41,7 @@ export function LiveMicrophoneTranscriber({
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>("");
   const [isRecording, setIsRecording] = useState(false);
+  const [isFinalizing, setIsFinalizing] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [permissionDenied, setPermissionDenied] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
@@ -70,22 +71,18 @@ export function LiveMicrophoneTranscriber({
   }, []);
 
   const handleInterimOutput = (text: string) => {
-    if (hasNonArmenianSymbol(text)) {
-      onInterimText("");
-      setNonArmenianError(NON_ARMENIAN_SYMBOL_ERROR);
-      onTranscriptionError?.(NON_ARMENIAN_SYMBOL_ERROR);
-      return;
-    }
     setNonArmenianError(null);
     onInterimText(text);
   };
 
   const handleFinalizedOutput = (segment: any) => {
     const textToValidate = segment.finalizedText ?? segment.rawText ?? "";
-    if (hasNonArmenianSymbol(textToValidate, dictionaryRef.current.specialTerms)) {
+    if (
+      armenianizationEnabled &&
+      hasNonArmenianSymbol(textToValidate, dictionaryRef.current.specialTerms)
+    ) {
       onInterimText("");
       setNonArmenianError(NON_ARMENIAN_SYMBOL_ERROR);
-      onTranscriptionError?.(NON_ARMENIAN_SYMBOL_ERROR);
       return;
     }
     setNonArmenianError(null);
@@ -99,6 +96,9 @@ export function LiveMicrophoneTranscriber({
   const animationFrameRef = useRef<number | null>(null);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
+  const isRecordingRef = useRef<boolean>(false);
+  const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const stopTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Enumerate input devices (FR-013)
   const refreshDevices = async () => {
@@ -205,12 +205,13 @@ export function LiveMicrophoneTranscriber({
             JSON.stringify({
               type: "start",
               sessionId,
-              sampleRate: 16000,
+              sampleRate: audioCtx.sampleRate,
               options: {
                 armenianization: armenianizationEnabled,
                 punctuation: punctuationEnabled,
                 llmEnabled,
                 modelId: modelIdentifier,
+                sampleRate: audioCtx.sampleRate,
                 glossary: dictionaryRef.current.glossary,
                 specialTerms: dictionaryRef.current.specialTerms,
               },
@@ -238,6 +239,22 @@ export function LiveMicrophoneTranscriber({
                 timeToFirstInterimMs: data.timeToFirstInterimMs,
                 finalizationDelayMs: data.finalizationDelayMs,
               });
+            } else if (data.type === "session_stopped") {
+              if (stopTimeoutRef.current) {
+                clearTimeout(stopTimeoutRef.current);
+                stopTimeoutRef.current = null;
+              }
+              setIsFinalizing(false);
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.close();
+              }
+            } else if (data.type === "error") {
+              console.error("[BarBar Live] Server error:", data.message);
+              if (stopTimeoutRef.current) {
+                clearTimeout(stopTimeoutRef.current);
+                stopTimeoutRef.current = null;
+              }
+              setIsFinalizing(false);
             } else if (data.type === "backlog_warning") {
               console.warn("[BarBar Live] Audio buffer backlog warning triggered!");
               setBacklogWarning(true);
@@ -245,6 +262,14 @@ export function LiveMicrophoneTranscriber({
           } catch (e) {
             console.error("[BarBar Live] WS message parse error:", e);
           }
+        };
+
+        ws.onclose = () => {
+          if (stopTimeoutRef.current) {
+            clearTimeout(stopTimeoutRef.current);
+            stopTimeoutRef.current = null;
+          }
+          setIsFinalizing(false);
         };
 
         ws.onerror = (err) => {
@@ -255,14 +280,16 @@ export function LiveMicrophoneTranscriber({
         wsConnected = false;
       }
 
-      // ScriptProcessor / PCM streamer fallback for demonstration
+      // ScriptProcessor / PCM streamer
       const processor = audioCtx.createScriptProcessor(4096, 1, 1);
+      processorRef.current = processor;
       source.connect(processor);
       processor.connect(audioCtx.destination);
 
+      isRecordingRef.current = true;
       let chunkCount = 0;
       processor.onaudioprocess = (e) => {
-        if (!isRecording) return;
+        if (!isRecordingRef.current) return;
         const inputData = e.inputBuffer.getChannelData(0);
 
         // Convert float32 to 16-bit PCM Little Endian
@@ -326,19 +353,21 @@ export function LiveMicrophoneTranscriber({
   };
 
   const stopLiveSession = () => {
+    isRecordingRef.current = false;
     setIsRecording(false);
     onRecordingStateChange(false);
     onInterimText("");
+
+    if (processorRef.current) {
+      processorRef.current.disconnect();
+      processorRef.current.onaudioprocess = null;
+      processorRef.current = null;
+    }
 
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
     }
     setAudioLevel(0);
-
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: "stop" }));
-      wsRef.current.close();
-    }
 
     if (mediaStreamRef.current) {
       mediaStreamRef.current.getTracks().forEach((track) => track.stop());
@@ -348,6 +377,17 @@ export function LiveMicrophoneTranscriber({
     if (audioContextRef.current) {
       audioContextRef.current.close();
       audioContextRef.current = null;
+    }
+
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      setIsFinalizing(true);
+      wsRef.current.send(JSON.stringify({ type: "stop" }));
+      stopTimeoutRef.current = setTimeout(() => {
+        setIsFinalizing(false);
+        if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+          wsRef.current.close();
+        }
+      }, 120000);
     }
   };
 
@@ -420,10 +460,11 @@ export function LiveMicrophoneTranscriber({
             <button
               type="button"
               onClick={startLiveSession}
-              className="flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm transition-all active:scale-95"
+              disabled={isFinalizing}
+              className="flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm transition-all active:scale-95 disabled:opacity-60"
             >
               <Mic className="w-4 h-4" />
-              <span>Սկսել կենդանի սղագրումը</span>
+              <span>{isFinalizing ? "Մշակվում է..." : "Սկսել կենդանի սղագրումը"}</span>
             </button>
           ) : (
             <button

@@ -7,6 +7,7 @@ Implements:
 - Armenianization & Punctuation text processing
 """
 
+import asyncio
 import os
 import time
 import json
@@ -377,8 +378,18 @@ async def websocket_stream_endpoint(websocket: WebSocket, session_id: str):
                 elif msg_type == "stop":
                     # Finalize remaining text if buffer exists
                     if len(audio_buffer) > 0:
+                        sample_rate = int(session_options.get("sampleRate", 16000))
+                        _, buf_conf = vad.is_speech(bytes(audio_buffer))
                         if asr_engine.has_native_backend:
-                            raw = asr_engine.transcribe_chunk(bytes(audio_buffer), sample_rate=16000)
+                            raw = (
+                                await asyncio.to_thread(
+                                    asr_engine.transcribe_chunk,
+                                    bytes(audio_buffer),
+                                    sample_rate,
+                                )
+                                if buf_conf > 0.05
+                                else ""
+                            )
                         elif segment_counter < len(sample_phrases):
                             raw, _ = sample_phrases[segment_counter % len(sample_phrases)]
                         else:
@@ -390,14 +401,15 @@ async def websocket_stream_endpoint(websocket: WebSocket, session_id: str):
                                 for t in (session_options.get("specialTerms") or [])
                                 if str(t).strip()
                             }
-                            processed = _run_nlp_pipeline_for_segments(
+                            processed = await asyncio.to_thread(
+                                _run_nlp_pipeline_for_segments,
                                 [raw],
-                                armenianization=session_options.get("armenianization", True),
-                                punctuation=session_options.get("punctuation", True),
-                                llm_enabled=session_options.get("llmEnabled", True),
-                                glossary=ws_glossary,
-                                special_terms=ws_special,
-                                ends_sentence=True,
+                                session_options.get("armenianization", True),
+                                session_options.get("punctuation", True),
+                                session_options.get("llmEnabled", True),
+                                ws_glossary,
+                                ws_special,
+                                True,
                             )
                             final_disp, ws_replacements = processed[0]
                             segment_counter += 1
@@ -424,13 +436,11 @@ async def websocket_stream_endpoint(websocket: WebSocket, session_id: str):
                 if speech_start_time is None:
                     speech_start_time = now
 
-                # Emit interim hypothesis every ~600ms of audio (only on simulation or first interim to keep latency low)
-                if len(audio_buffer) >= 9600 * 2 and not first_interim_sent:
-                    if asr_engine.has_native_backend:
-                        raw_phrase = asr_engine.transcribe_chunk(bytes(audio_buffer), sample_rate=16000) if is_speech else ""
-                    else:
-                        sample_idx = segment_counter % len(sample_phrases)
-                        raw_phrase, _ = sample_phrases[sample_idx]
+                # Emit interim hypothesis only in simulation mode (skip redundant heavy native ASR inference)
+                sample_rate = int(session_options.get("sampleRate", 16000))
+                if not asr_engine.has_native_backend and len(audio_buffer) >= int(sample_rate * 0.6) * 2 and not first_interim_sent:
+                    sample_idx = segment_counter % len(sample_phrases)
+                    raw_phrase, _ = sample_phrases[sample_idx]
 
                     time_to_first = (now - speech_start_time) * 1000
                     await websocket.send_json({
@@ -450,11 +460,15 @@ async def websocket_stream_endpoint(websocket: WebSocket, session_id: str):
                         })
 
                 # Finalize segment when ~2.5s of audio is accumulated
-                if len(audio_buffer) >= 40000 * 2:  # ~2.5 seconds
+                if len(audio_buffer) >= int(sample_rate * 2.5) * 2:  # ~2.5 seconds
                     if asr_engine.has_native_backend:
                         _, buf_conf = vad.is_speech(bytes(audio_buffer))
                         raw_phrase = (
-                            asr_engine.transcribe_chunk(bytes(audio_buffer), sample_rate=16000)
+                            await asyncio.to_thread(
+                                asr_engine.transcribe_chunk,
+                                bytes(audio_buffer),
+                                sample_rate,
+                            )
                             if buf_conf > 0.1
                             else ""
                         )
@@ -472,14 +486,15 @@ async def websocket_stream_endpoint(websocket: WebSocket, session_id: str):
                             for t in (session_options.get("specialTerms") or [])
                             if str(t).strip()
                         }
-                        processed = _run_nlp_pipeline_for_segments(
+                        processed = await asyncio.to_thread(
+                            _run_nlp_pipeline_for_segments,
                             [raw_phrase],
-                            armenianization=session_options.get("armenianization", True),
-                            punctuation=session_options.get("punctuation", True),
-                            llm_enabled=session_options.get("llmEnabled", True),
-                            glossary=ws_glossary,
-                            special_terms=ws_special,
-                            ends_sentence=True,
+                            session_options.get("armenianization", True),
+                            session_options.get("punctuation", True),
+                            session_options.get("llmEnabled", True),
+                            ws_glossary,
+                            ws_special,
+                            True,
                         )
                         disp_text, replacements = processed[0]
 
